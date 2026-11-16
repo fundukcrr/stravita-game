@@ -1338,7 +1338,7 @@ hr {
   background: var(--card);
   border: 1px solid var(--frame-blue);
   text-align: left;
-  font: inherit;
+  /* font: inherit; */
   color: inherit;
   cursor: pointer;
   /* transition: background .15s, border-color .15s; */

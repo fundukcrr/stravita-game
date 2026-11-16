@@ -101,7 +101,7 @@ const MYTHS = [
         question: "Что ты выберешь?",
         options: [
           { text: "Согласиться, не начинать с малого", isCorrect: false },
-          { text: "Оформить накопительное страхование (даже {money} BYN/мес с годами дадут результат)", isCorrect: true }
+          { text: "Оформить накопительное страхование (даже 50 BYN/мес с годами дадут результат)", isCorrect: true }
         ]
       },
       q3: {
@@ -643,7 +643,7 @@ document.getElementById('myth-description-text').innerText = description;
 
   questionData.options.forEach((option) => {
     const btn = document.createElement('button');
-    btn.className = 'btn s w t-body';
+    btn.className = 'opt t-body';
     btn.innerText = option.text;
 
     btn.addEventListener('click', () => {
