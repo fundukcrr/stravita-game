@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../css/stravita_style.css">
+<title>Стравита — выбор персонажа и миф</title>
+<style>
+/* =========================================
+   ЛОКАЛЬНЫЕ СТИЛИ (ГЕОМЕТРИЯ ЭКРАНОВ)
+   ========================================= */
+
+body {
+  background: var(--screen);
+  padding: var(--space-4);
+  display: flex;
+  justify-content: center;
+}
+
+.wrap {
+  max-width: 392px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* Базовый контейнер "телефона" */
+.phone {
+  background: var(--screen);
+  border-radius: var(--radius-xl);
+  padding: var(--space-4);
+  min-height: 640px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--frames);
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Шапка */
+.brand {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 32px;
+}
+.brand .l {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--headers-and-main);
+}
+.brand .l img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.brand span.tag {
+  font-size: 11px;
+  color: var(--notes);
+}
+
+h1 {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 32px;
+  color: var(--headers-and-main);
+}
+
+.muted {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--notes);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* --- ВЫБОР ПЕРСОНАЖА --- */
+.opts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.opt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  /* Убрали жесткую высоту, чтобы паддинг работал корректно */
+  padding: var(--space-3); /* 12px со всех сторон */
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  border: 1px solid var(--frame-blue);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.opt:hover {
+  border-color: var(--action);
+}
+.opt[aria-checked="true"] {
+  background: var(--positive-state-bg);
+  border: 1.5px solid var(--action);
+}
+.opt .r {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.opt .r > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.opt small {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--notes);
+}
+.opt b {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 28px;
+  color: var(--headers-and-main);
+}
+.opt .d {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--frame-blue);
+  background: var(--card);
+  flex: none;
+}
+.opt[aria-checked="true"] .d {
+  border: 0;
+  background: radial-gradient(circle, #fefefe 0 4px, var(--action) 4.5px);
+}
+.opt p {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--notes);
+}
+
+/* CTA (Кнопка) */
+.cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.cta small {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--notes);
+}
+
+/* --- ЭКРАН 2: МИФ --- */
+.stage {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 44px;
+}
+.stage .c {
+  flex: 1;
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+.stage .c > div { flex: 1; }
+.stage small {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--notes);
+}
+.stage b {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--headers-and-main);
+}
+.stage i {
+  width: 1px;
+  height: 32px;
+  background: var(--frames);
+}
+.stage img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+/* Индикатор шагов */
+.pg {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px var(--space-2);
+  border: 1px solid var(--frames);
+  border-radius: var(--radius-xl);
+  background: var(--screen);
+  height: 26px;
+}
+.pg i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--frames);
+  position: relative;
+  z-index: 1;
+}
+.pg i.on {
+  width: 16px;
+  height: 16px;
+  background: var(--accent);
+  margin: -3px;
+}
+.pg .fill {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  bottom: 2px;
+  width: 40px;
+  border-radius: var(--radius-xl);
+  background: var(--frame-blue);
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--action);
+}
+
+/* --- КАРТОЧКИ (РУКА) --- */
+.deck {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin: 0 -16px;
+  overflow: hidden;
+}
+.row {
+  display: flex;
+  gap: 35px;
+  padding-left: 9px;
+  width: max-content;
+}
+.row.b {
+  transform: translateX(-62px);
+}
+
+.cardb {
+  width: 91px;
+  height: 102px;
+  flex: none;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--frame-blue);
+  background: var(--card);
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+  transition: transform .15s, border-color .15s;
+}
+.cardb:hover {
+  transform: translateY(-2px);
+}
+.cardb > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--positive-state-bg);
+}
+/* Картинка внутри карточки */
+.cardb img {
+  width: 51px;
+  height: 51px;
+  object-fit: contain;
+}
+.cardb[aria-pressed="true"] {
+  border: 2px solid var(--action);
+  transform: translateY(-4px);
+}
+
+/* --- РУКА (НОВЫЙ SVG) --- */
+.hand {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 100px;
+  height: 200px;
+  margin-left: -50px;
+  pointer-events: none;
+  z-index: 1;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ЭКРАН 1: ВЫБОР ПЕРСОНАЖА -->
+  <section class="phone" id="s1">
+    <div class="col">
+      <div class="brand">
+        <div class="l">
+          <img src="../images/logo.png" alt="Стравита">
+          Стравита
+        </div>
+        <span class="tag">ТВОЙ ПЕРСОНАЖ</span>
+      </div>
+      <div class="intro">
+        <h1>Выбери возраст персонажа</h1>
+        <p class="muted">Это возраст героя, а не твой.<br>У каждого — свой старт и свои решения.</p>
+      </div>
+      <div class="opts" role="radiogroup" aria-label="Возраст персонажа">
+        <button class="opt" role="radio" aria-checked="false" data-age="22 года">
+          <span class="r">
+            <div><small>Персонаж</small><b>22 года</b></div>
+            <span class="d"></span>
+          </span>
+          <p>Разработчик после университета.<br>Впереди — карьера и первый капитал.</p>
+        </button>
+        <button class="opt" role="radio" aria-checked="true" data-age="35 лет">
+          <span class="r">
+            <div><small>Персонаж</small><b>35 лет</b></div>
+            <span class="d"></span>
+          </span>
+          <p>Карьера и семья. Важно растить<br>накопления и защищать близких.</p>
+        </button>
+        <button class="opt" role="radio" aria-checked="false" data-age="55 лет">
+          <span class="r">
+            <div><small>Персонаж</small><b>55 лет</b></div>
+            <span class="d"></span>
+          </span>
+          <p>Опыт и накопления. Время продумать<br>доход и свободу в будущем.</p>
+        </button>
+      </div>
+    </div>
+    <div class="cta">
+      <button class="btn p w t-card" id="go">Продолжить · 35 лет</button>
+      <small>Можно попробовать любую историю</small>
+    </div>
+  </section>
+
+  <!-- ЭКРАН 2: МИФ -->
+  <section class="phone" id="s2">
+    <div class="col" style="gap: var(--space-5);">
+      <div class="col">
+        <div class="stage">
+          <img src="../images/logo.png" alt="Стравита">
+          <div class="c">
+            <div><small>Возраст</small><b>35 лет</b></div>
+            <i></i>
+            <div><small>До пенсии</small><b>25 лет</b></div>
+          </div>
+        </div>
+        
+        <!-- Индикатор шагов -->
+    <div class="pg" id="progress-bar">
+  <!-- 1. Заливка (стили задаются скриптом) -->
+  <div class="fill" id="progress-fill" style="width: 16px; left: 8px;"></div>
+  
+  <!-- 2. Шесть серых точек -->
+  <div class="dot" data-index="0"></div>
+  <div class="dot" data-index="1"></div>
+  <div class="dot" data-index="2"></div>
+  <div class="dot" data-index="3"></div>
+  <div class="dot" data-index="4"></div>
+  <div class="dot" data-index="5"></div>
+  
+  <!-- 3. Активный синий кружок -->
+  <div class="thumb" id="progress-thumb" style="left: 16px;"></div>
+</div>
+
+        <div class="intro">
+          <span class="eyebrow">МИФ 01</span>
+          <h1>Наличка безопаснее</h1>
+          <p class="muted">За каждой карточкой — ситуация. Выбери одну.</p>
+        </div>
+      </div>
+      <div class="deck" id="deck">
+        <div class="row">
+          <button class="cardb" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          <button class="cardb" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          <button class="cardb" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          <button class="cardb" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          <button class="cardb" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+        </div>
+        <div class="row b">
+          <button class="cardb" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          <button class="cardb" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          <button class="cardb" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          <button class="cardb" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          <button class="cardb" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Новая рука -->
+    <svg class="hand" viewBox="0 0 100 200" aria-hidden="true">
+      <ellipse cx="50" cy="195" rx="30" ry="5" fill="rgba(0,0,0,0.08)" />
+      <path d="M35 200 
+               C20 190, 15 160, 18 140 
+               C20 120, 25 110, 30 105 
+               C30 105, 28 80, 30 60 
+               C32 40, 40 35, 45 40 
+               C48 45, 48 60, 50 70 
+               C52 60, 55 45, 60 40 
+               C65 35, 70 40, 70 60 
+               C70 80, 68 100, 68 105 
+               C75 100, 85 100, 88 110 
+               C90 120, 85 135, 80 145 
+               C75 160, 70 180, 60 200 Z" 
+            fill="#fce9d9" stroke="#d4a88a" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M40 110 Q50 115 60 110" fill="none" stroke="#d4a88a" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+      <path d="M35 130 Q50 135 65 130" fill="none" stroke="#d4a88a" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+      <path d="M68 105 C75 100, 85 100, 88 110 C90 120, 85 135, 80 145 C75 140, 72 130, 70 120 Z" fill="#fce9d9" stroke="#d4a88a" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+
+    <button class="btn p w t-card" id="pick">НАЖМИ ЧТОБЫ ВЫБРАТЬ</button>
+  </section>
+
+</div>
+
+<script>
+var opts = document.querySelectorAll('.opt'), go = document.getElementById('go');
+opts.forEach(function(o) {
+  o.addEventListener('click', function() {
+    opts.forEach(function(x) { x.setAttribute('aria-checked', x === o); });
+    go.textContent = 'Продолжить · ' + o.dataset.age;
+  });
+});
+
+var cards = document.querySelectorAll('.cardb'), pick = document.getElementById('pick');
+cards.forEach(function(c) {
+  c.addEventListener('click', function() {
+    cards.forEach(function(x) { x.setAttribute('aria-pressed', x === c); });
+    pick.textContent = 'ВЫБРАТЬ ЭТУ КАРТОЧКУ';
+  });
+});
+</script>
+</body>
+</html>

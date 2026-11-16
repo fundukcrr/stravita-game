@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../css/stravita_style.css">
+<title>Стравита: выбор карточки</title>
+</head>
+<body>
+
+  <!-- <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+  <symbol id="q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+  <symbol id="b" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m12 8-4 4 4 4M16 12H8"/></symbol>
+  <symbol id="bank" viewBox="0 0 24 24"><path d="M10 18v-7M14 18v-7M18 18v-7M6 18v-7M3 22h18"/><path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z"/></symbol>
+  <symbol id="sh" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+</svg> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+  <symbol id="q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+  <symbol id="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> 
+    <circle cx="12" cy="12" r="10"/>
+    <path d="M12 8v4M12 16h.01"/>
+  </symbol>
+  <symbol id="b" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m12 8-4 4 4 4M16 12H8"/></symbol>
+  <symbol id="bank" viewBox="0 0 24 24"><path d="M10 18v-7M14 18v-7M18 18v-7M6 18v-7M3 22h18"/><path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z"/></symbol>
+  <symbol id="sh" viewBox="0 0 24 24">
+    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" fill="currentColor"/>
+    <path d="m9 12 2 2 4-4" fill="none" stroke="var(--card)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="back" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m12 8-4 4 4 4M16 12H8"/></symbol>
+  <symbol id="coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4m8.71 3.88.7.71-2.82 2.82"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></symbol>
+  <symbol id="down" viewBox="0 0 12 12"><path d="M6.0004 2.4996V9.5004M2.5 6L6.0004 9.5004L9.5008 6"/></symbol>
+  <symbol id="flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></symbol>
+  <symbol id="arrows" viewBox="0 0 24 24"><path d="m2 9 3-3 3 3M13 18H7a2 2 0 0 1-2-2V6M22 15l-3 3-3-3M11 6h6a2 2 0 0 1 2 2v10"/></symbol>
+  <symbol id="calendar" viewBox="0 0 24 24">
+    <rect width="18" height="18" x="3" y="4" rx="2"/>
+    <path d="M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>
+  </symbol>
+  <symbol id="bandage" viewBox="0 0 24 24"> 
+    <rect width="20" height="12" x="2" y="6" rx="2"/>
+    <path d="M10 10.01h.01M10 14h.01M14 10h.01M14 14h.01M18 6v11.5M6 6v12"/>
+  </symbol>
+  <symbol id="disabled-person" viewBox="0 0 24 24"> 
+    <circle cx="16" cy="4" r="1"/>
+    <path d="m18 19 1-7-6 1M5 8l3-3 5.5 3-2.36 3.5M4.24 14.5a5 5 0 0 0 6.88 6M13.76 17.5a5 5 0 0 0-6.88-6"/>
+  </symbol>
+  <symbol id="hat" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+  <symbol id="wallet" viewBox="0 0 24 24">
+    <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+    <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+  </symbol>
+  <symbol id="person" viewBox="0 0 24 24">
+    <circle cx="12" cy="8" r="5"/>
+    <path d="M20 21a8 8 0 0 0-16 0"/>
+  </symbol>
+   <symbol id="town" viewBox="0 0 24 24">
+    <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18ZM6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/>
+  </symbol>
+  <symbol id="luggage" viewBox="0 0 24 24">
+    <path d="M2.33301 11.667C4.22801 12.487 7.62101 13.671 12 13.671M12 13.671C16.379 13.671 19.772 12.488 21.667 11.667M12 13.671V12.333M12 13.671V15.333M8.33301 6.33299V2.99999C8.33301 2.26399 8.93101 1.66699 9.66701 1.66699H14.333C15.069 1.66699 15.667 2.26399 15.667 2.99999V6.33299" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M5.00001 6.33301H18.999C20.472 6.33301 21.666 7.52706 21.666 9.00001V17.666C21.666 19.139 20.472 20.333 18.999 20.333H5.00001C3.52706 20.333 2.33301 19.139 2.33301 17.666V9.00001C2.33301 7.52706 3.52706 6.33301 5.00001 6.33301Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke=#16392c/>
+  </symbol>
+  <symbol id="house" viewBox="0 0 24 24">
+    <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
+    <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+  </symbol>
+  <symbol id="arrow-up-corner" viewBox="0 0 24 24">
+    <path d="M13.4135 14.5869L14.5866 7.1804L7.18008 6.00732M14.5866 7.1804L6.00701 13.4138" stroke-width="1.8" stroke-linecap="round" stroke="#95C22A"/>
+  </symbol>
+  <symbol id="sh-muted" viewBox="0 0 24 24">
+  <path d="M9 12l2 2 4-4M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" stroke-width="1.8" stroke-linecap="round" stroke="#979998" fill="none"/>
+</symbol>
+<symbol id="bn" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+<symbol id="sh-blue" viewBox="0 0 24 24">
+  <path d="M9.00048 11.9995L11.0003 13.9995L14.9999 9.9994M19.9994 13C19.9994 18.0001 16.4997 20.5002 12.3401 21.9502C12.1223 22.0241 11.8857 22.0205 11.6702 21.9402C7.50063 20.5002 4.00098 18.0001 4.00098 13V5.99972C4.00098 5.7345 4.10632 5.48014 4.29384 5.2926C4.48136 5.10505 4.73569 4.99969 5.00088 4.99969C7.00068 4.99969 9.50043 3.79965 11.2403 2.2796C11.4521 2.0986 11.7216 1.99915 12.0002 1.99915C12.2788 1.99915 12.5483 2.0986 12.7601 2.2796C14.5099 3.80965 16.9997 4.99969 18.9995 4.99969C19.2647 4.99969 19.519 5.10505 19.7065 5.2926C19.894 5.48014 19.9994 5.7345 19.9994 5.99972V13Z" stroke-width="1.8" stroke-linecap="round" stroke="#005AA7"/>
+</symbol>
+</svg>
+
+<main class="screen" id="screen-welcome">
+  <section class="top">
+        <div class="brand">
+      <img src="../images/logo.png" alt="Стравита" width="30" height="30" style="object-fit: contain;">
+      <p class="t-amount">Стравита</p>
+    </div>
+
+    <div>
+      <p class="eyebrow t-myth">ЖИЗНЬ КАК ИГРА РЕШЕНИЙ</p>
+      <p class="t-heading">Твоя финансовая<br>жизнь</p>
+    </div>
+
+    <div class="stage" aria-hidden="true">
+      <div class="field"></div>
+      <svg class="path-line" viewBox="0 0 305 170" fill="none">
+        <path d="M2 150C40 120 20 90 70 80S140 100 180 60 270 10 303 4" stroke="#95c22a" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round"/>
+      </svg>
+
+      <div class="card-start opp">
+        <p class="t-small">ВОЗМОЖНОСТЬ</p>
+        <svg class="i">
+         <use href="#luggage"/>
+        </svg>
+        <p class="t-card">Новый<br>проект</p>
+      </div>
+
+      <div class="card-start goal">
+        <div class="row-start">
+          <p class="t-small">МОЯ ЦЕЛЬ</p>
+          <svg class="i">
+           <use href="#arrow-up-corner"/>
+          </svg>
+        </div>
+        <div class="house-card-start">
+          <svg class="i">
+            <use href="#house"/>
+          </svg>
+          <p class="t-card-2">Свой<br>дом</p>
+        </div>
+      </div>
+
+      <div class="cap-blue">
+        <p class="t-body" style="color:var(--card)">Капитал будущего</p>
+        <p class="t-card-3" style="color:var(--card)">Шаг за шагом ↗</p>
+      </div>
+
+      <div class="pill-2">Твой ход!</div>
+    </div>
+
+    <p class="t-body muted">Принимай решения, копи капитал и строй своё будущее вместе со Стравитой.</p>
+  </section>
+
+  <a class="cta" href="#start" id="btn-start-game">
+    <button class="btn p w t-card" type="button">Начать игру</button>
+    <span class="t-footnote muted" >Жизненные ситуации. Настоящий выбор.</span>
+  </a>
+</main>
+
+<!-- ВЫБОР ПЕРСОНАЖА -->
+
+<main class="screen" id="screen-choose-hero" style="display: none;">
+
+  <section class="top">
+    <div class="col">
+      <div class="brand">
+        <img src="../images/logo.png" alt="Стравита" width="30" height="30" style="object-fit: contain;">
+        <p class="t-amount">Стравита</p>
+      </div>
+      <p class="t-footnote muted">ТВОЙ ПЕРСОНАЖ</p>
+    </div>
+
+    <div class="intro">
+      <p class="t-heading">Выбери возраст персонажа</p>
+      <p class="t-body muted">Это возраст героя, а не твой.<br>У каждого — свой старт и свои решения.</p>
+    </div>
+
+    <div class="opts" role="radiogroup" aria-label="Возраст персонажа">
+      <button class="opt" role="radio" aria-checked="false" data-age="22 года" data-years="22">
+        <span class="r">
+          <div>
+            <p class="t-footnote muted">Персонаж</p>
+            <p class="t-amount">22 года</p>
+          </div>
+          <span class="d"></span>
+        </span>
+        <p class="t-caption muted">Разработчик после университета.<br>Впереди — карьера и первый капитал.</p>
+      </button>
+
+      <button class="opt" role="radio" aria-checked="false" data-age="35 лет" data-years="35">
+        <span class="r">
+          <div>
+            <p class="t-footnote muted">Персонаж</p>
+            <p class="t-amount">35 лет</p>
+          </div>
+          <span class="d"></span>
+        </span>
+        <p class="t-caption muted">Карьера и семья. Важно растить<br>накопления и защищать близких.</p>
+      </button>
+
+      <button class="opt" role="radio" aria-checked="false" data-age="52 года" data-years="52">
+        <span class="r">
+          <div>
+            <p class="t-footnote muted">Персонаж</p>
+            <p class="t-amount">52 года</p>
+          </div>
+          <span class="d"></span>
+        </span>
+        <p class="t-caption muted">Опыт и накопления. Время продумать<br>доход и свободу в будущем.</p>
+      </button>
+    </div>
+  </section>
+
+  <div class="cta">
+    <button class="btn p w t-card" id="go" disabled>Выбери персонажа </button>
+    <p class="t-caption muted">Можно попробовать любую историю</p>
+  </div>
+</main>
+
+
+<!-- ЭКРАН 3: СТАРТОВЫЙ КАПИТАЛ -->
+<main class="screen" id="screen-start-capital" style="display: none;">
+  <section class="top">
+    <div class="brand">
+      <img src="../images/logo.png" alt="Стравита" width="30" height="30" style="object-fit: contain;">
+      <div class="stage-row w">
+        <div>
+          <small class="t-body muted">Возраст</small>
+          <b class="t-card">35 лет</b>
+        </div>
+        <i></i>
+        <div>
+          <small class="t-body muted">До пенсии</small>
+          <b class="t-card">25 лет</b>
+        </div>
+      </div>
+    </div>
+
+    <!-- Прогресс-бар: шаг 0 -->
+    <div class="pg">
+      <div class="fill" style="width: 16px; left: 8px;"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="thumb" style="left: 16px;"></div>
+    </div>
+
+    <div class="cap">
+      <b class="t-card">Капитал</b>
+      <div class="dg">
+        <div class="ring" id="ring-start-container">
+          <!-- SVG кольцо рендерится через JS -->
+        </div>
+        <div class="leg">
+          <div class="li">
+            <svg style="stroke:#056638"><use href="#bn"/></svg>
+            <div>
+              <small class="t-caption">Наличные</small>
+              <div class="v">
+                <strong class="t-card" id="start-cash-val">200</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="shield" type="button">
+  <span class="mk"><svg><use href="#sh-muted"/></svg></span>
+  <div class="tx">
+    <b class="t-card">Страховой щит</b>
+    <span class="t-caption">Защита от рисков</span>
+  </div>
+  <span class="ib"><svg><use href="#q"/></svg></span>
+</button>
+
+    <button class="row d" type="button">
+      <svg class="bk" viewBox="0 0 24 24"><use href="#bank"/></svg>
+      <div class="tx">
+    <b class="t-card">ДНПС</b>
+    <span class="t-caption muted">Дополнение к пенсии</span>
+  </div>
+  <span class="ib"><svg><use href="#q"/></svg></span>
+    </button>
+  </section>
+
+  <div class="acts">
+    <a class="btn s w t-card" href="#">Подробнее</a>
+    <button class="btn p w t-card" id="btn-start-myths" type="button">Начать </button>
+  </div>
+</main>
+
+
+<!-- ЭКРАН ВЫБОРА КАРТОЧКИ -->
+
+<main class="screen" id="screen-pick-card" style="display: none;" >
+  <section class="top">
+    <div class="brand">
+      <img src="../images/logo.png" alt="Стравита" width="30" height="30" style="object-fit: contain;">
+      <div class="stage-row w">
+        <div>
+          <small class="t-body muted">Возраст</small>
+          <b class="t-card">35 лет</b>
+        </div>
+        <i></i>
+        <div>
+          <small class="t-body muted">До пенсии</small>
+          <b class="t-card">25 лет</b>
+        </div>
+      </div>
+    </div>
+
+    <!-- id="progress-bar" -->
+    <div class="pg" >
+      <div class="fill" id="progress-fill" style="width: 16px; left: 8px;"></div>
+      <div class="dot" data-index="0"></div>
+      <div class="dot" data-index="1"></div>
+      <div class="dot" data-index="2"></div>
+      <div class="dot" data-index="3"></div>
+      <div class="dot" data-index="4"></div>
+      <div class="dot" data-index="5"></div>
+      <div class="thumb" id="progress-thumb" style="left: 16px;"></div>
+    </div>
+
+    <div class="intro">
+      <span class="eyebrow">МИФ 01</span>
+      <h1>Наличка<br> безопаснее</h1>
+      <p class="muted">За каждой карточкой — ситуация. Выбери одну.</p>
+    </div>
+
+    <!-- Карточки в два ряда -->
+    <div class="deck" id="deck">
+      <div class="row-block">
+        <div class="row-1">
+          <button class="cardb" data-question-id="q1" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          <button class="cardb" data-question-id="q2" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          <button class="cardb"  data-question-id="q3" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          
+        </div>
+        <div class="row-1">
+          <button class="cardb" data-question-id="q1" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          <button class="cardb" data-question-id="q2" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          <button class="cardb" data-question-id="q3" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          
+        </div>
+      </div>
+      <div class="row-block2">
+        <div class="row-2">
+          <button class="cardb" data-question-id="q1" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          <button class="cardb" data-question-id="q2" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          <button class="cardb" data-question-id="q3" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          
+        </div>
+        <div class="row-2">
+          <button class="cardb" data-question-id="q1" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          <button class="cardb" data-question-id="q2" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          <button class="cardb" data-question-id="q3" aria-pressed="false" aria-label="Карточка"><span><img src="../images/pig.png" alt="Свинья"></span></button>
+          
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Рука центрирована и спрятана вниз за экран -->
+  <div class="hand-container" id="hand">
+    <svg width="102" height="487" viewBox="0 0 102 487" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g filter="url(#filter0_d_296_882)">
+        <path d="M51.109 19.5652C51.109 17.4262 50.3304 15.3748 48.9446 13.8623C47.5587 12.3497 45.6791 11.5 43.7192 11.5C41.7593 11.5 39.8796 12.3497 38.4938 13.8623C37.1079 15.3748 36.3293 17.4262 36.3293 19.5652V66.2962C36.3293 67.0553 35.4252 67.3551 35.0392 66.7232L29.0021 56.8399C27.9069 55.0808 26.2195 53.8651 24.307 53.4572C22.3945 53.0494 20.4118 53.4825 18.7905 54.6622C17.1692 55.842 16.0404 57.673 15.6499 59.7566C15.2594 61.8402 15.6388 64.0078 16.7055 65.7876L41.0484 105.639C41.7231 106.744 42.6373 107.65 43.7099 108.277C44.7824 108.904 45.9802 109.232 47.1967 109.232V479.5H85.4499V109.232C87.1934 109.232 88.8807 108.559 90.2136 107.332C91.5465 106.106 92.4391 104.404 92.7337 102.529L97.95 69.3192C98.0196 68.8688 98.0549 68.4146 98.0561 67.9567V53.7239C98.0561 51.5849 97.2775 49.5334 95.8917 48.0209C94.5058 46.5084 92.6262 45.6587 90.6663 45.6587C88.7064 45.6587 86.8268 46.5084 85.4409 48.0209C84.055 49.5334 83.2765 51.5849 83.2765 53.7239V55.1472C83.2765 55.273 83.2307 55.3937 83.1491 55.4826C83.0676 55.5716 82.9571 55.6216 82.8418 55.6216C82.7265 55.6216 82.6159 55.5716 82.5344 55.4826C82.4529 55.3937 82.4071 55.273 82.4071 55.1472V49.9285C82.4071 47.7895 81.6285 45.738 80.2426 44.2255C78.8568 42.713 76.9771 41.8632 75.0172 41.8632C73.0573 41.8632 71.1777 42.713 69.7919 44.2255C68.406 45.738 67.6274 47.7895 67.6274 49.9285V55.1472C67.6274 55.273 67.5816 55.3937 67.5001 55.4826C67.4186 55.5716 67.308 55.6216 67.1927 55.6216C67.0774 55.6216 66.9669 55.5716 66.8854 55.4826C66.8038 55.3937 66.758 55.273 66.758 55.1472V46.1331C66.758 43.994 65.9795 41.9426 64.5936 40.4301C63.2077 38.9176 61.3281 38.0678 59.3682 38.0678C57.4083 38.0678 55.5287 38.9176 54.1428 40.4301C52.757 41.9426 51.9784 43.994 51.9784 46.1331V55.1472C51.9784 55.273 51.9326 55.3937 51.8511 55.4826C51.7695 55.5716 51.659 55.6216 51.5437 55.6216C51.4284 55.6216 51.3178 55.5716 51.2363 55.4826C51.1548 55.3937 51.109 55.273 51.109 55.1472V19.5652Z" fill="#F7F6EF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#16392C"/>
+        </g>
+        <defs>
+        <filter id="filter0_d_296_882" x="0" y="0" width="101.556" height="487" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+        <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+        <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+        <feOffset dx="-6" dy="-2"/>
+        <feGaussianBlur stdDeviation="4.25"/>
+        <feComposite in2="hardAlpha" operator="out"/>
+        <feColorMatrix type="matrix" values="0 0 0 0 0.0862745 0 0 0 0 0.223529 0 0 0 0 0.172549 0 0 0 0.24 0"/>
+        <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_296_882"/>
+        <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_296_882" result="shape"/>
+        </filter>
+        </defs>
+        <circle id="finger-tip" cx="43" cy="12" r="2" fill="transparent" />
+     </svg>
+  </div>
+ 
+
+  <button class="btn p w t-card" id="pick" style="z-index: 10;">НАЖМИ, ЧТОБЫ ВЫБРАТЬ</button>
+</main>
+
+<!-- ЭКРАН ВОПРОСА -->
+
+<main class="screen" id="screen-question" style="display: none;">
+  <section class="top">
+    <div class="brand">
+      <img src="../images/logo.png" alt="Стравита" width="30" height="30" style="object-fit: contain;">
+      <div class="stage-row w">
+        <div>
+          <small class="t-body muted">Возраст</small>
+          <b class="t-card">35 лет</b>
+        </div>
+        <i></i>
+        <div>
+          <small class="t-body muted">До пенсии</small>
+          <b class="t-card">25 лет</b>
+        </div>
+      </div>
+    </div>
+
+    <div class="pg" >
+      <div class="fill" id="progress-fill" style="width: 16px; left: 8px;"></div>
+      <div class="dot" data-index="0"></div>
+      <div class="dot" data-index="1"></div>
+      <div class="dot" data-index="2"></div>
+      <div class="dot" data-index="3"></div>
+      <div class="dot" data-index="4"></div>
+      <div class="dot" data-index="5"></div>
+      <div class="thumb" id="progress-thumb" style="left: 16px;"></div>
+    </div>
+    <div class="alt w">
+        <p class="t-card" style="color:var(--accent)">Справка</p>
+        <p class="t-caption muted">Наличные теряют покупательную способность из-за инфляции. Доходность, сроки и условия выплат по полису зависят от договора.</p>
+        <a href="https://stravita.by/" style="color:var(--accent)" class="t-caption">Условия страхования · stravita.by ↗</a>
+      </div>
+      </div>
+   
+   <div class="res c w">
+        <div class="myth">
+          <p class="t-myth" id="myth-title-text">МИФ 01 · НАЛИЧКА БЕЗОПАСНЕЕ</p>
+        </div>
+        <p id="myth-description-text">Описание ситуации...</p>
+        <p class="t-heading" id="myth-question-text">Что ты выберешь?</p>
+
+        <div id="answers-container" style="display: flex; flex-direction: column; gap: 8px; width: 100%;"></div>
+      </div>
+  </section>
+
+</main>
+
+<!-- Экран положительного ответа -->
+<main class="screen" id="screen-result-win" style="display: none;">
+  <section class="top">
+    <div class="brand">
+      <img src="../images/logo.png" alt="Стравита" width="30" height="30" style="object-fit: contain;">
+      <div class="stage-row w">
+        <div>
+          <small class="t-body muted">Возраст</small>
+          <b class="t-card  result-age">40 лет</b>
+        </div>
+        <i></i>
+        <div>
+          <small class="t-body muted">До пенсии</small>
+          <b class="t-card result-left">20 лет</b>
+        </div>
+      </div>
+    </div>
+    
+    <div class="header-result">
+      <p class="t-caption muted result-myth-label">Миф 1 · «Наличка безопаснее»</p>
+      <p class="t-heading result-years-text">Прошло 5 лет</p>
+    </div>
+
+    <div class="res w">
+      <p class="t-card">Выбрал накопительное страхование</p>
+      <div class="sum" style="display:flex;flex-direction:column;gap:var(--space-1);">
+        <b class="t-amount" id="win-total-sum">6 900 <small class="t-body">BYN</small></b>
+        <span class="t-caption result-caption-years">Накопленная сумма за 5 лет</span>
+      </div>
+      <div class="hr"></div>
+      <div class="r">
+        <span class="t-caption" id="win-formula-text">Страховой взнос<br>100 BYN/мес × 60 месяцев</span>
+        <b class="t-card" id="win-base-sum">6 000 BYN</b>
+      </div>
+      <div class="note g">
+        <div>
+          <strong class="t-card" id="win-cap-bonus">+900 BYN</strong>
+          <em class="t-caption" style="color:var(--headers-and-main); font-weight:700;">+ бонус</em>
+        </div>
+        <span class="t-caption">Капитализация · доход сверх взносов</span>
+      </div>
+    </div>
+      
+    <div class="shield on w">
+      <span class="mk">
+        <svg viewBox="0 0 24 24"><use href="#sh"/><path d="m9 12 2 2 4-4" fill="none" stroke="var(--positive-state-bg)"/></svg>
+      </span>
+      <div class="tx">
+        <b class="t-card">Страховой щит</b>
+        <span class="t-caption">Защита от рисков</span>
+      </div>
+      <span class="ib"><svg><use href="#q"/></svg></span>
+    </div>
+  </section>
+  
+  <button class="btn p w t-card btn-next-game" style="z-index: 10;">Продолжить игру</button>
+</main>
+
+
+<!-- Экран отрицательного ответа -->
+<main class="screen" id="screen-result-loss" style="display: none;">
+  <section class="top">
+    <div class="brand">
+      <img src="../images/logo.png" alt="Стравита" width="30" height="30" style="object-fit: contain;">
+      <div class="stage-row w">
+        <div>
+          <small class="t-body muted">Возраст</small>
+          <b class="t-card result-age">40 лет</b>
+        </div>
+        <i></i>
+        <div>
+          <small class="t-body muted">До пенсии</small>
+          <b class="t-card result-left">20 лет</b>
+        </div>
+      </div>
+    </div>
+    
+    <div class="header-result">
+      <p class="t-caption muted result-myth-label">Миф 1 · «Наличка безопаснее»</p>
+      <p class="t-heading result-years-text">Прошло 5 лет</p>
+    </div>
+
+    <button class="shield w">
+      <span class="mk"><svg class="i"><use href="#sh-muted"/></svg></span>
+      <div class="tx">
+        <b class="t-card">Страховой щит</b>
+        <span class="t-caption">Не активен</span>
+      </div>
+      <span class="ib"><svg><use href="#q"/></svg></span>
+    </button>
+
+    <div class="res c w">
+      <p class="t-card">Оставил наличными</p>
+      <div class="r">
+        <span class="t-caption muted">Наличные</span>
+        <b class="t-card" id="loss-nominal">6 000 BYN</b>
+      </div>
+      <div class="r">
+        <span class="t-caption muted">Можно купить на</span>
+        <b class="t-amount" id="loss-real">≈ 4 480 BYN</b>
+      </div>
+      <div class="note l">
+        <strong class="t-card" id="loss-diff">−1 520 BYN</strong>
+        <span class="t-caption">Потеря покупательной силы</span>
+      </div>
+      <p class="t-caption muted">Инфляция - 6% в год. Номинал не изменился.</p>
+    </div>
+   
+    <div class="alt w">
+      <p class="t-card" style="color:var(--accent)">А если бы выбрал накопительное страхование?</p>
+      <div class="formula">
+        <div class="r">
+          <span class="t-caption muted" id="alt-formula-text">Взносы · 100 BYN/мес</span>
+          <b class="t-card" id="alt-formula-base">6 000 BYN</b>
+        </div>
+        <div class="r">
+          <span class="t-caption muted">Капитализация</span>
+          <b class="t-card" id="alt-formula-cap">+900 BYN</b>
+        </div>
+        <div class="r t">
+          <span class="t-body result-total-years"  >Итого за 5 лет</span>
+          <b class="t-amount" style="color:var(--accent)" id="alt-formula-total">6 900 BYN</b>
+        </div>
+      </div>
+
+      <div class="shield on">
+        <span class="mk"><svg viewBox="0 0 24 24"><use href="#sh"/><path d="m9 12 2 2 4-4" fill="none" stroke="var(--positive-state-bg)"/></svg></span>
+        <div class="tx">
+          <b class="t-card">Страховой щит</b>
+          <span class="t-caption">Защита от рисков</span>
+        </div>
+        <span class="ib"><svg><use href="#q"/></svg></span>
+      </div>
+    </div>
+  </section>
+  
+  <button class="btn p w t-card btn-next-game" style="z-index: 10;">Продолжить игру</button>
+</main>
+
+
+
+  <!-- ========================================== -->
+  <!-- ЭКРАН ОБЩЕГО РЕЗУЛЬТАТА:  -->
+  <!-- ========================================== -->
+  <main class="screen" id="screen-summary" style="display: none;">
+    <section class="top">
+      <div class="brand">
+        <img src="../images/logo.png" alt="Стравита" width="30" height="30" style="object-fit: contain;">
+        <div class="stage-row w">
+          <div>
+            <small class="t-body muted">Возраст</small>
+            <b class="t-card">40 лет</b>
+          </div>
+          <i></i>
+          <div>
+            <small class="t-body muted">До пенсии</small>
+            <b class="t-card">20 лет</b>
+          </div>
+        </div>
+      </div>
+
+      <!-- Прогресс-бар (Шаг 2 из 6) -->
+      <div class="pg" id="progress-summary-win">
+  <div class="fill" ...></div>
+  <div class="dot"></div>  <!-- 1 -->
+  <div class="dot"></div>  <!-- 2 -->
+  <div class="dot"></div>  <!-- 3 -->
+  <div class="dot"></div>  <!-- 4 -->
+  <div class="dot"></div>  <!-- 5 -->
+  <div class="dot"></div>  <!-- 6 -->
+  <div class="thumb" ...></div>
+</div>
+
+      <div class="cap">
+        <b  class="t-card">Капитал</b>
+        <div class="dg">
+          <div class="ring" id="ring-win-container">
+            <!-- SVG кольцо динамически рендерится через JS -->
+          </div>
+          <div class="leg">
+            <div class="li">
+              <svg style="stroke:#056638"><use href="#bn"/></svg>
+              <div>
+                <small class="t-caption">Наличные</small>
+                <div class="v"><strong class="t-card" id="summary-win-cash">12 000</strong>
+                <span class="loss t-myth" id="summary-loss-diff">≈13 451</span>
+              </div>
+              
+              </div>
+            </div>
+            <div class="li">
+              <svg style="stroke:#005aa7"><use href="#sh-blue"/></svg>
+              <div>
+                <small class="t-caption">Страховой вклад</small>
+                <div class="v">
+                  <strong class="t-card" id="summary-win-ins">6 000</strong>
+                  
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="shield" type="button" id="summary-shield">
+  <span class="mk"><svg class="i"><use href="#sh"/></svg></span>
+        <div class="tx"><b class="t-card">Страховой щит</b><span class="t-caption">Защита от рисков</span></div>
+        <span class="ib"><svg><use href="#q"/></svg></span>
+      </button>
+
+      <button class="row" type="button">
+        <svg class="bk" viewBox="0 0 24 24"><use href="#bank"/></svg>
+        <div class="tx"><b class="t-card">ДНПС</b><small>Дополнение к пенсии</small></div>
+        <span class="ib"><svg><use href="#q"/></svg></span>
+      </button>
+    </section>
+
+    <div class="acts">
+      <a class="btn s w t-card" href="#">Подробнее</a>
+      <a class="btn p w t-card btn-next-myth" href="#">Далее</a>
+    </div>
+  </main>
+
+  <!--ФИНАЛЬНЫЙ ЭКРАН  -->
+
+  <main class="screen" id="screen-final" style="display: none;">
+  <section class="end-game">
+    <div class="brand">
+      <img src="../images/logo.png" alt="Стравита">
+      <p class="t-amount">Стравита</p>
+    </div>
+
+    <div class="mid">
+      <div class="stack" aria-hidden="true">
+        <div class="glow"></div>
+        <div class="c-end side l"><img src="../images/pig.png" alt="Свинья"></div>
+        <div class="c-end side r"><img src="../images/pig.png" alt="Свинья"></div>
+        <div class="c-end main"><img src="../images/pig.png" alt="Свинья"></div>
+        <div class="pill t-card">6 из 6 мифов пройдено</div>
+      </div>
+
+      <div class="txt">
+        <p class="t-heading">Игра завершена.<br>Твой план — впереди</p>
+        <p class="t-body" style="color: var(--notes);">Ты прошёл 6 финансовых мифов. Теперь рассчитай свой личный пенсионный сценарий.</p>
+      </div>
+    </div>
+
+    <div class="cta">
+      <a class="btn p w t-card" href="#" target="_blank" rel="noopener">Рассчитать свою пенсию ↗</a>
+      <button class="btn s w t-card" id="btn-again" type="button">Сыграть ещё раз</button>
+      <p class="t-footnote muted">Игра — учебный сценарий, не прогноз личной пенсии.</p>
+    </div>
+  </section>
+</main>
+
+  <!-- ОНБОРДИНГ: 4 шага обучения -->
+<div class="onboarding" id="onboarding" aria-hidden="true">
+  <div class="onboarding__backdrop"></div>
+
+  <div class="onboarding__card">
+
+    <div class="onboarding__slide is-active" data-slide="0">
+      <section class="card">
+    <p class="t-card">Что такое накопительное страхование?</p>
+    <div class="path">
+      <div class="st">
+        <span class="m">
+          <svg class="i">
+            <use href="#arrows"/></svg>
+          </span>
+          <p class="t-body">Регулярные взносы</p>
+      </div>
+      <div class="arr">
+        <svg class="i"><use href="#down"/></svg>
+      </div>
+      <div class="st">
+        <span class="m">
+          <svg class="i"><use href="#coins" /></svg>
+        </span>
+        <p class="t-body">Накопления + доход по договору</p>
+      </div>
+      <div class="arr">
+        <svg class="i"><use href="#down"/></svg>
+      </div>
+      <div class="st">
+        <span class="m">
+          <svg class="i"><use href="#flag"/></svg>
+        </span>
+        <p class="t-body">Выплата в конце срока</p>
+      </div>
+    </div>
+    <div class="intro">
+      <p class="t-body">Страховой бонус</p>
+      <p class="t-body muted">Дополнительный доход по результатам инвестирования, а не фиксированная гарантированная ставка.</p>
+    </div>
+    <div class="rules">
+      <div class="rule">
+        <span class="m">
+        <svg class="i"><use href="#calendar"/></svg>
+      </span>
+        <p class="t-body">Договор — от 3 лет</p></div>
+      <hr>
+      <div class="rule">
+        <span class="m n">
+          <svg class="i"><use href="#i"/></svg>
+          </span>
+        <p class="t-body">При досрочном расторжении можно получить меньше уплаченных взносов</p></div>
+    </div>
+    <a class="btn p w t-card onboarding__next" href="#">Далее</a>
+    <div class="srcbox"><hr><a class="t-caption blue" href="https://stravita.by/info/about-insurance/" target="_blank" rel="noopener">Подробнее на stravita.by ↗</a></div>
+  </section>
+    </div>
+    
+
+    <!-- Шаг 1 -->
+    <div class="onboarding__slide " data-slide="1">
+      <div class="top_of_cards">
+      <button class="back" aria-label="Назад"><svg class="i"><use href="#back"/></svg></button>
+      <p class="t-caption muted">Страхование жизни взрослых</p>
+      <p class="t-caption blue">1 / 4</p>
+    </div>
+      <p class="t-card">Защита + накопления</p>
+      <p class="t-body muted">Накопительное страхование жизни решает две задачи одновременно.</p>
+
+      <div class="two">
+        <div class="part g">
+          <svg class="i"><use href="#sh"/></svg>
+          <p class="t-body green">Поддержка при страховом случае</p>
+        </div>
+        <b>+</b>
+        <div class="part b">
+          <span class="big c"><svg class="i"><use href="#coins"/></svg></span>
+          <p class="t-body blue">Капитал на будущее</p>
+        </div>
+      </div>
+
+      <a class="btn p w t-card onboarding__next" href="#">Далее</a>
+      <div class="src">
+        <hr>
+        <a class="t-caption blue" href="https://stravita.by/info/about-insurance/" target="_blank" rel="noopener">Подробнее на stravita.by ↗</a>
+      </div>
+    </div>
+
+    <!-- Шаг 2 -->
+    <div class="onboarding__slide" data-slide="2">
+      <div class="top_of_cards">
+      <button class="back" aria-label="Назад"><svg class="i"><use href="#back"/></svg></button>
+      <p class="t-caption muted">Страхование жизни детей</p>
+      <p class="t-caption blue">2 / 4</p>
+    </div>
+      <p class="t-card">Капитал для будущего вашего ребёнка</p>
+      <p class="t-body muted">Две задачи одной накопительной программы.</p>
+
+      <div class="two">
+        <div class="part b">
+          <svg class="i"><use href="#hat"/></svg>
+          <p class="t-body blue">Накопления для ребёнка</p>
+        </div>
+        <b>+</b>
+        <div class="part g">
+          <svg class="i"><use href="#sh"/></svg>
+          <p class="t-body green">Выбранная страховая защита</p>
+        </div>
+      </div>
+
+      <p class="t-caption muted">Это детское накопительное страхование, а не только защита от рисков.</p>
+
+      <a class="btn p w t-card onboarding__next" href="#">Далее</a>
+      <div class="src">
+        <hr>
+        <a class="t-caption blue" href="https://stravita.by/programmy-straxovaniya/detskoe-straxovanie/" target="_blank" rel="noopener">Подробнее на stravita.by ↗</a>
+      </div>
+    </div>
+
+    <!-- Шаг 3 -->
+    <div class="onboarding__slide" data-slide="3">
+      <div class="top_of_cards">
+      <button class="back" aria-label="Назад">
+        <svg class="i"><use href="#back"/></svg>
+      </button>
+      <p class="t-caption muted">Пенсионное страхование</p>
+      <p class="t-caption blue">3 / 4</p>
+    </div>
+      <p class="t-card">Личная пенсия по твоему плану</p>
+      <p class="t-body muted">Дополнение к государственной пенсии, а не её замена.</p>
+
+      <div class="two">
+        <div class="part b">
+          <svg class="i"><use href="#wallet"/></svg>
+          <p class="t-body blue">Накопления на дополнительную пенсию</p>
+        </div>
+        <b>+</b>
+        <div class="part g">
+          <svg class="i"><use href="#sh"/></svg>
+          <p class="t-body green">Выбранные риски жизни</p>
+        </div>
+      </div>
+
+      <p class="t-body muted">Выплаты начинаются по достижении пенсионного возраста.</p>
+
+      <div class="pays">
+        <button class="pay t-body" aria-pressed="false">
+          <svg class="i"><use href="#wallet"/></svg>
+          Единовременно
+        </button>
+        <p class="t-caption muted" style="text-align: center;">или</p>
+        <button class="pay t-body" aria-pressed="false">
+          <svg class="i"><use href="#calendar"/></svg>
+          Регулярными выплатами
+        </button>
+      </div>
+
+      <a class="btn p w t-card onboarding__next" href="#">Далее</a>
+      <div class="src">
+        <hr>
+        <a class="t-caption blue" href="https://stravita.by/programmy-straxovaniya/pensionnoe-straxovanie/" target="_blank" rel="noopener">Подробнее на stravita.by ↗</a>
+      </div>
+    </div>
+
+    <!-- Шаг 4 -->
+    <div class="onboarding__slide" data-slide="4">
+      <div class="top_of_cards">
+      <button class="back" aria-label="Назад"><svg class="i"><use href="#back"/></svg></button>
+      <p class="t-caption muted">Дополнительная накопительная пенсия</p>
+      <p class="t-caption blue" >4 / 4</p>
+    </div>
+      <p class="t-card">ДНПС: вместе — больше</p>
+      <p class="t-body muted">Государственная пенсия — основа. ДНПС — дополнительно к пенсии.</p>
+
+      <div class="two">
+        <div class="part b">
+          <svg class="i"><use href="#person"/></svg>
+          <p class="t-body blue">Ты: 1–10% зарплаты</p>
+        </div>
+        <b>+</b>
+        <div class="part g">
+          <svg class="i"><use href="#town"/></svg>
+          <p class="t-body green">Работодатель:<br>1–3% зарплаты</p>
+        </div>
+      </div>
+
+      <div class="sum">
+        <p class="t-card blue">= 2–13% зарплаты</p>
+        <p class="t-body blue">Суммарный взнос на пенсионные накопления</p>
+      </div>
+
+      <p class="t-caption muted">Данная программа заключается не позднее, чем за 3 года до выхода на пенсию.</p>
+
+      <button class="btn p w t-card onboarding__finish" type="button">Завершить обучение</button>
+      <div class="src">
+        <hr>
+        <a class="t-caption blue" href="https://stravita.by/programmy-straxovaniya/dobrovolnoe-straxovanie-dopolnitelnoj-nakopitelnoj-pensii/" target="_blank" rel="noopener">Подробнее на stravita.by ↗</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+
+</body>
+</html>

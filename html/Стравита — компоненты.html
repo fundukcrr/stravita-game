@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../css/stravita_style.css">
+<title>Стравита — Библиотека компонентов</title>
+<style>
+
+/* 
+/* =========================================
+   1. ОБЕРТКА СТРАНИЦЫ (ДЕМО)
+   ========================================= */
+main{
+  max-width:392px;
+  margin:0 auto;
+  padding:var(--space-4); /* 16px */
+  display:flex;
+  flex-direction:column;
+  gap:var(--space-5); /* 24px */
+}
+section{display:flex;flex-direction:column;gap:var(--space-2);} /* 8px */
+section>h3{
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--notes);
+  font-family: Inter, sans-serif;
+}
+.stage{
+  background:var(--screen);
+  border-radius:var(--radius-xl); /* 18px */
+  padding:var(--space-4); /* 16px */
+  display:flex;
+  flex-direction:column;
+  gap:var(--space-4); /* 16px */
+  align-items:center;
+  border: 1px dashed var(--frames);
+}
+
+.w{width:100%;max-width:328px} */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</style>
+</head>
+<body>
+<!-- SVG спрайты, почитай что это, сюда добавляем то что надо часто использовать
+ #x — крестик в круге (для кнопки «Закрыть»).
+#q — знак вопроса в круге (для кнопки «Справка» или «Подробнее»).
+#b — стрелочка влево в круге (для кнопки «Назад»).
+#bank — здание банка с колоннами (для карточки «ДНПС»).
+#sh — щит (для карточки «Страховой щит»). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+  <symbol id="q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+  <symbol id="b" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m12 8-4 4 4 4M16 12H8"/></symbol>
+  <symbol id="bank" viewBox="0 0 24 24"><path d="M10 18v-7M14 18v-7M18 18v-7M6 18v-7M3 22h18"/><path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z"/></symbol>
+  <symbol id="sh" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+</svg>
+
+
+
+<main>
+  <h1 class="t-heading" style="margin-bottom: var(--space-2);">Компоненты Стравита</h1>
+
+  <!-- КНОПКИ -->
+ 
+      <button class="btn p w t-card">Начать</button>  <!-- Кнопка (Primary ) -->
+      <button class="btn s w t-card">Подробнее</button> <!-- Кнопка (Secondary) -->
+
+  <!-- ИКОНКИ ДЕЙСТВИЙ -->
+
+      <button class="ib" aria-label="Закрыть"><svg><use href="#x"/></svg></button>
+      <button class="ib" aria-label="Справка"><svg><use href="#q"/></svg></button>
+      <button class="ib" aria-label="Назад"><svg><use href="#b"/></svg></button>
+
+  <!-- КАРТОЧКА ДНПС -->
+  
+  <!-- это не подключенный ДНПС -->
+      <button class="capital w">
+        <svg><use href="#bank"/></svg>
+        <div class="tx">
+          <b class="t-card">ДНПС</b>
+          <span class="t-caption">Дополнение к пенсии</span>
+        </div>
+        <span class="ib"><svg><use href="#q"/></svg></span>
+      </button>
+
+<!-- это подключенный ДНПС -->
+      <button class="capital on w">
+        <svg><use href="#bank"/></svg>
+        <div class="tx">
+          <b class="t-card">ДНПС</b>
+          <span class="amt t-amount">15 200 <small>BYN</small></span>
+          <span class="t-caption">Дополнение к пенсии</span>
+        </div>
+        <span class="ib"><svg><use href="#q"/></svg></span>
+      </button>
+
+
+  <!-- КАРТОЧКА СТРАХОВОГО ЩИТА -->
+  
+      <button class="shield w">
+        <span class="mk"><svg><use href="#sh"/></svg></span>
+        <div class="tx">
+          <b class="t-card">Страховой щит</b>
+          <span class="t-caption">Защита от рисков</span>
+        </div>
+        <span class="ib"><svg><use href="#q"/></svg></span>
+      </button>
+
+      <div class="shield on w">
+        <span class="mk">
+          <svg viewBox="0 0 24 24"><use href="#sh"/><path d="m9 12 2 2 4-4" fill="none" stroke="var(--positive-state-bg)"/></svg>
+        </span>
+        <div class="tx">
+          <b class="t-card">Страховой щит</b>
+          <span class="t-caption">Защита от рисков</span>
+        </div>
+        <span class="ib"><svg><use href="#q"/></svg></span>
+      </div>
+    
+
+  <!-- ЖИЗНЕННЫЙ ЭТАП -->
+  
+      <div class="stage-row w">
+        <div>
+          <small class="t-body">Возраст</small>
+          <b class="t-card">35 лет</b>
+        </div>
+        <i></i>
+        <div>
+          <small class="t-body">До пенсии</small>
+          <b class="t-card">25 лет</b>
+        </div>
+      </div>
+    
+
+  <!-- ИНДИКАТОР ШАГОВ -->
+  <!-- Сам компонент -->
+<div class="pg" id="progress-bar">
+  <!-- 1. Заливка (стили задаются скриптом) -->
+  <div class="fill" id="progress-fill" style="width: 16px; left: 8px;"></div>
+  
+  <!-- 2. Шесть серых точек -->
+  <div class="dot" data-index="0"></div>
+  <div class="dot" data-index="1"></div>
+  <div class="dot" data-index="2"></div>
+  <div class="dot" data-index="3"></div>
+  <div class="dot" data-index="4"></div>
+  <div class="dot" data-index="5"></div>
+  
+  <!-- 3. Активный синий кружок -->
+  <div class="thumb" id="progress-thumb" style="left: 16px;"></div>
+</div>
+
+<!-- Кнопки для теста -->
+  <div style="display:flex; gap:8px; justify-content:center; flex-wrap: wrap;">
+    <button onclick="moveStep(1)" class="t-caption" style="padding:8px 16px; border-radius:8px; border:1px solid var(--frames); cursor:pointer;">1</button>
+    <button onclick="moveStep(2)" class="t-caption" style="padding:8px 16px; border-radius:8px; border:1px solid var(--frames); cursor:pointer;">2</button>
+    <button onclick="moveStep(3)" class="t-caption" style="padding:8px 16px; border-radius:8px; border:1px solid var(--frames); cursor:pointer;">3</button>
+    <button onclick="moveStep(4)" class="t-caption" style="padding:8px 16px; border-radius:8px; border:1px solid var(--frames); cursor:pointer;">4</button>
+    <button onclick="moveStep(5)" class="t-caption" style="padding:8px 16px; border-radius:8px; border:1px solid var(--frames); cursor:pointer;">5</button>
+    <button onclick="moveStep(6)" class="t-caption" style="padding:8px 16px; border-radius:8px; border:1px solid var(--frames); cursor:pointer;">6</button>
+  </div>
+
+
+
+
+
+  
+
+  <!-- РЕЗУЛЬТАТ: НАЛИЧНЫЕ -->
+  
+      <div class="res c w">
+        <p class="t-card">Оставил наличными</p>
+        <div class="r">
+          <span class="t-caption">Наличные</span>
+          <b class="t-card">6 000 BYN</b>
+        </div>
+        <div class="r">
+          <span class="t-caption">Можно купить на</span>
+          <b class="t-amount">≈ 4 480 BYN</b>
+        </div>
+        <div class="note l">
+          <strong class="t-card">−1 520 BYN</strong>
+          <span class="t-caption">Потеря покупательной силы</span>
+        </div>
+        <p class="t-caption">Инфляция - 6% в год. Номинал не изменился.</p>
+      </div>
+   
+
+  <!-- РЕЗУЛЬТАТ: СТРАХОВАНИЕ -->
+
+      <div class="res w">
+        <p class="t-card">Выбрал накопительное страхование</p>
+        <div class="sum" style="display:flex;flex-direction:column;gap:var(--space-1);">
+          <b class="t-amount">6 900 <small class="t-body">BYN</small></b>
+          <span class="t-caption">Накопленная сумма за 5 лет</span>
+        </div>
+        <div class="hr"></div>
+        <div class="r">
+          <span class="t-caption">Страховой взнос<br>100 BYN/мес × 60 месяцев</span>
+          <b class="t-card">6 000 BYN</b>
+        </div>
+        <div class="note g">
+          <div>
+            <strong class="t-card">+900 BYN</strong>
+            <em class="t-caption" style="color:var(--headers-and-main); font-weight:700;">+ бонус</em>
+          </div>
+          <span class="t-caption">Капитализация · доход сверх взносов</span>
+        </div>
+      </div>
+   
+
+  <!-- АЛЬТЕРНАТИВНЫЙ ВЫБОР -->
+      <div class="alt w">
+        <p class="t-card" style="color:var(--accent)">А если бы выбрал накопительное страхование?</p>
+        <div class="formula">
+          <div class="r">
+            <span class="t-caption">Взносы · 100 BYN/мес</span>
+            <b class="t-card">6 000 BYN</b>
+          </div>
+          <div class="r">
+            <span class="t-caption">Капитализация</span>
+            <b class="t-card">+900 BYN</b>
+          </div>
+          <div class="r t">
+            <span class="t-body" style="font-weight:600;">Итого за 5 лет</span>
+            <b class="t-amount" style="color:var(--accent)">6 900 BYN</b>
+          </div>
+        </div>
+
+        <div class="shield on">
+          <span class="mk"><svg viewBox="0 0 24 24"><use href="#sh"/><path d="m9 12 2 2 4-4" fill="none" stroke="var(--positive-state-bg)"/></svg></span>
+          <div class="tx">
+            <b class="t-card">Страховой щит</b>
+            <span class="t-caption">Защита от рисков</span>
+          </div>
+          <span class="ib"><svg><use href="#q"/></svg></span>
+        </div>
+        
+      </div>
+   
+
+</main>
+</body>
+
+<script>
+  function moveStep(step) {
+  const totalSteps = 6;
+  const fill = document.getElementById('progress-fill');
+  const thumb = document.getElementById('progress-thumb');
+  const dots = document.querySelectorAll('.dot');
+
+  // Коэффициент от 0 до 1 (0 - первый шаг, 1 - последний)
+  const ratio = (step - 1) / (totalSteps - 1); 
+
+  // Формула: (8px паддинг + 8px половина кружка) + (доступная ширина * коэффициент)
+  // Доступная ширина = 100% ширины - 32px (16px слева + 16px справа)
+  const centerPosition = `calc(16px + (100% - 32px) * ${ratio})`;
+
+  fill.style.width = centerPosition;
+  thumb.style.left = centerPosition;
+
+  // Управление видимостью серых точек
+  dots.forEach((dot, index) => {
+    if (index < step - 1) {
+      dot.classList.add('hidden'); // Точка пройдена — скрываем
+    } else {
+      dot.classList.remove('hidden'); // Точка впереди — показываем
+    }
+  });
+}
+
+// Инициализация первого шага при загрузке
+moveStep(1);
+</script>
+</html>

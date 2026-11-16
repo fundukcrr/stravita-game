@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="../css/stravita_style.css">
+<title>Стравита · Начало игры</title>
+<style>
+/* =========================================
+   ЛОКАЛЬНЫЕ СТИЛИ (сохраняем геометрию)
+   ========================================= */
+
+/* Обертка (центрируем на десктопе) */
+html, body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--screen); /* вместо --page */
+  display: flex;
+  justify-content: center;
+}
+
+.screen {
+  background: var(--screen);
+  width: 100%;
+  max-width: 420px;
+  min-height: 100%;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Логотип и бренд */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 32px;
+}
+.brand span {
+  font-weight: 600;
+  font-size: 21px;
+  color: var(--headers-and-main);
+}
+
+/* Заголовки */
+.eyebrow {
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--action);
+  margin: 0 0 var(--space-2);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+h1 {
+  margin: 0;
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 37px;
+  letter-spacing: -1.25px;
+  color: var(--headers-and-main);
+}
+
+/* Композиция с карточками */
+.stage {
+  position: relative;
+  height: 226px;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+}
+.stage > * {
+  position: absolute;
+}
+
+/* Зеленый круг */
+.field {
+  left: 41px; top: 1px;
+  width: 235px; height: 216px;
+  border-radius: 50%;
+  background: var(--positive-state-bg);
+}
+
+/* Линия пути */
+.path {
+  left: 5px; top: 28px;
+  width: 305px; height: 170px;
+}
+
+/* Базовые карточки */
+.card {
+  border-radius: var(--radius-xl);
+  box-shadow: 0 8px 18px rgba(24,56,41,.09);
+  box-sizing: border-box;
+}
+
+/* Карточка "Возможность" */
+.opp {
+  left: 5px; top: 12px;
+  width: 132px; height: 146px;
+  padding: var(--space-3);
+  background: #d8eea4;
+  color: var(--headers-and-main);
+  transform: rotate(-12deg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.opp small {
+  font-weight: 600;
+  font-size: 9px;
+}
+.opp b {
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+/* Карточка "Моя цель" */
+.goal {
+  left: 114px; top: 20px;
+  width: 172px; height: 163px;
+  padding: var(--space-4);
+  background: var(--card);
+  transform: rotate(9deg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.goal .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  font-size: 10px;
+  color: var(--notes);
+}
+.goal .main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  color: var(--headers-and-main);
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 22px;
+}
+
+/* Синяя плашка "Капитал" */
+.cap {
+  left: 48px; top: 128px;
+  width: 225px; height: 76px;
+  transform: rotate(-5deg);
+  background: var(--accent);
+  border-radius: var(--radius-xl);
+  padding: var(--space-2) var(--space-4);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  filter: drop-shadow(0 8px 9px rgba(24,56,41,.09));
+}
+.cap span {
+  font-size: 14px;
+  color: #cadcff;
+}
+.cap b {
+  font-size: 23px;
+  color: #fefefe;
+  white-space: nowrap;
+}
+
+/* Пилюля */
+.pill {
+  left: 222px; top: 199px;
+  transform: rotate(5deg);
+  background: #d8eea4;
+  color: var(--headers-and-main);
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-3);
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Текст под композицией */
+.lead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--notes);
+}
+
+/* CTA (Кнопка) */
+.cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-decoration: none;
+}
+.foot {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--notes);
+}
+</style>
+</head>
+<body>
+
+<main class="screen">
+  <section class="top">
+        <div class="brand">
+      <img src="../images/logo.png" alt="Стравита" width="30" height="30" style="object-fit: contain;">
+      <span>Стравита</span>
+    </div>
+
+    <div>
+      <p class="eyebrow">ЖИЗНЬ КАК ИГРА РЕШЕНИЙ</p>
+      <h1>Твоя финансовая<br>жизнь</h1>
+    </div>
+
+    <div class="stage" aria-hidden="true">
+      <div class="field"></div>
+      <svg class="path" viewBox="0 0 305 170" fill="none">
+        <path d="M2 150C40 120 20 90 70 80S140 100 180 60 270 10 303 4" stroke="#95c22a" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round"/>
+      </svg>
+
+      <div class="card opp">
+        <small>ВОЗМОЖНОСТЬ</small>
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#16392c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+          <rect width="20" height="14" x="2" y="6" rx="2"/>
+          <path d="M2 13h20"/>
+        </svg>
+        <b>Новый<br>проект</b>
+      </div>
+
+      <div class="card goal">
+        <div class="row">
+          <span>МОЯ ЦЕЛЬ</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#95c22a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 7h10v10"/><path d="M7 17 17 7"/>
+          </svg>
+        </div>
+        <div class="main">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#95c22a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
+            <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          </svg>
+          <span>Свой<br>дом</span>
+        </div>
+      </div>
+
+      <div class="cap">
+        <span>Капитал будущего</span>
+        <b>Шаг за шагом ↗</b>
+      </div>
+
+      <div class="pill">Твой ход!</div>
+    </div>
+
+    <p class="lead">Принимай решения, копи капитал и строй своё будущее вместе со Стравитой.</p>
+  </section>
+
+  <a class="cta" href="#start">
+    <button class="btn p w t-card" type="button">Начать игру</button>
+    <span class="foot">Жизненные ситуации. Настоящий выбор.</span>
+  </a>
+</main>
+
+</body>
+</html>

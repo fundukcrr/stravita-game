@@ -1,0 +1,983 @@
+const AGE_STEPS = {
+  22: [7, 7, 7, 7, 5, 5],   // 38 → 22 + 38 = 60
+  35: [5, 5, 5, 4, 3, 3],   // 25 → 35 + 25 = 60
+  52: [2, 2, 1, 1, 1, 1]    // 8  → 52 + 8  = 60
+};
+
+window.GAME_STATE = {
+  age: null,
+  ageLabel: '',
+  mythIndex: 0,          
+  steps: [],            
+  pensionAge: 60,
+  startCapital: 200,
+  currentCapital: 200,
+  realCapital: 200,
+  insuranceCapital: 0,
+  lastBonus: 0,
+  lastQuestion: null,      
+  lastAnswerCorrect: false         
+};
+
+const MONEY_OPTIONS = [100, 150, 200, 250, 300, 350];
+
+// Случайное число из массива
+function randomMoney() {
+  return MONEY_OPTIONS[Math.floor(Math.random() * MONEY_OPTIONS.length)];
+}
+
+const FIN_MODEL = {
+  inflation: 0.06,        // инфляция 6% в год
+  rate: 0.06,             // доходность страхования 6% годовых BYN
+  capBonusRate: 0.03      // страховой бонус = 3% от суммы взносов
+};
+
+function pluralYears(n) {
+  const mod10  = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return n + ' год';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return n + ' года';
+  return n + ' лет';
+}
+
+
+// =====================================================
+// МИФЫ (6 штук)
+// =====================================================
+const MYTHS = [
+  //  1. Наличка безопаснее 
+  {
+    id: "myth1",
+    number: "МИФ 01",
+    title: "МИФ 01 · НАЛИЧКА БЕЗОПАСНЕЕ",
+    heading: "Наличка безопаснее",
+    info: "Наличные теряют покупательную способность из-за инфляции. Гарантированная норма доходности по договору страхования (6% BYN) позволяет деньгам расти, а конкретные сроки и условия выплат зависят от договора.",
+    questions: {
+      q1: {
+        description: "Тебе {age} . Ты решил откладывать {money} BYN в месяц. Но деньги лежат «под рукой», и каждый раз появляется соблазн их потратить: то на технику, то на отдых. Друг говорит: «Держи наличные, в любой момент потратишь».",
+        question: "Что ты выберешь?",
+        options: [
+          { text: "Оставить наличными", isCorrect: false },
+          { text: "Оформить накопительное страхование", isCorrect: true }
+        ]
+      },
+      q2: {
+        description: "Тебе {age} . Ты планируешь откладывать {money} BYN в месяц наличными. Ты знаешь, что цены растут, но знакомый говорит: «Инфляция небольшая, переживём. Зато деньги под рукой».",
+        question: "Какое решение примешь?",
+        options: [
+          { text: "Оставить как есть, наличными", isCorrect: false },
+          { text: "Оформить накопительное страхование (доходность 6% BYN)", isCorrect: true }
+        ]
+      },
+      q3: {
+        description: "Тебе {age} . У тебя есть возможность откладывать {money} BYN в месяц. Ты выбираешь: просто положить в банк или оформить накопительное страхование. В банке дают 3%, а в «Стравите» предлагают 6% BYN.",
+        question: "С чего проще начать?",
+        options: [
+          { text: "Положить в банк (3%)", isCorrect: false },
+          { text: "Оформить накопительное страхование (6% + защита)", isCorrect: true }
+        ]
+      }
+    }
+  },
+
+  //  2. Я молодой 
+  {
+    id: "myth5",
+    number: "МИФ 02",
+    title: "МИФ 02 · Я МОЛОДОЙ, МНЕ СТРАХОВКА НЕ НУЖНА",
+    heading: "Я молодой, мне страховка не нужна",
+    info: "Чем раньше вы начинаете, тем дольше доходность (6% BYN) начисляется на уже накопленные деньги. Начать в 25 лет и платить 30 лет выгоднее, чем начать в 40 и платить 20 лет, даже если во втором случае взнос больше.",
+    questions: {
+      q1: {
+        description: "Тебе {age} . Ты слышал про накопительное страхование, но думаешь: «Я ещё молодой. Вот исполнится 40, тогда и начну копить на старость». Друг поддерживает: «Конечно, гуляй пока молодой, успеешь ещё накопить».",
+        question: "Что ты выберешь?",
+        options: [
+          { text: "Согласиться, начать позже", isCorrect: false },
+          { text: "Оформить сейчас (пока время работает на меня)", isCorrect: true }
+        ]
+      },
+      q2: {
+        description: "Тебе {age} . Ты прикинул, что можешь откладывать всего {money} BYN в месяц. Знакомый смеется: «Что такое {money} BYN? На такие деньги даже телефон не купишь. Копи сразу миллионы, а эти копейки не имеют смысла».",
+        question: "Что ты выберешь?",
+        options: [
+          { text: "Согласиться, не начинать с малого", isCorrect: false },
+          { text: "Оформить накопительное страхование (даже {money} BYN/мес с годами дадут результат)", isCorrect: true }
+        ]
+      },
+      q3: {
+        description: "Тебе {age} . Друзья зовут на выходные, в планах — поездки и покупки. Ты слышишь про накопительное страхование, но думаешь: «Это для взрослых, у которых уже есть семья и ипотека. Мне еще рано забивать голову такими серьезными вещами. Вот будет 35 — тогда и займусь».",
+        question: "Что ты выберешь?",
+        options: [
+          { text: "Согласиться, «еще рано»", isCorrect: false },
+          { text: "Оформить сейчас (пока время работает на меня)", isCorrect: true }
+        ]
+      }
+    }
+  },
+
+  //  3. Налоги всё съедят
+  {
+    id: "myth2",
+    number: "МИФ 03",
+    title: "МИФ 03 · НАЛОГИ ВСЁ СЪЕДЯТ",
+    heading: "Налоги всё съедят",
+    info: "Взносы по договору накопительного страхования жизни освобождены от подоходного налога. Кроме того, вы можете вернуть 13% от уплаченных взносов через социальный налоговый вычет. Достаточно один раз написать заявление и принести копию договора в бухгалтерию по месту работы — возврат будет приходить вместе с зарплатой каждый месяц.",
+    questions: {
+      q1: {
+        description: "Тебе {age} . Ты получаешь зарплату, с которой и так удерживают налоги. Ты хочешь откладывать {money} BYN в месяц. Знакомый отговаривает: «Не связывайся с этими договорами, там налоговая потом всё выпишет, ещё и должен останешься».",
+        question: "Что ты выберешь?",
+        options: [
+          { text: "Послушать знакомого, оставить деньги на руках", isCorrect: false },
+          { text: "Оформить накопительное страхование (6% BYN + вычет 13%)", isCorrect: true }
+        ]
+      },
+      q2: {
+        description: "Тебе {age} . Ты хочешь купить новый телефон, но решил подождать и откладывать {money} BYN в месяц. Друг смеется: «Смысл копить? Инфляция съест, а налоговая еще и с процентов сдерет! Купи в рассрочку, и не парься».",
+        question: "Что ты выберешь?",
+        options: [
+          { text: "Купить в рассрочку, не копить", isCorrect: false },
+          { text: "Откладывать через накопительное страхование (доход без налогов)", isCorrect: true }
+        ]
+      },
+      q3: {
+        description: "Тебе {age} . Ты готов откладывать {money} BYN в месяц. Друг говорит: «Эти налоговые вычеты — сплошная морока. Я в прошлом году пытался вернуть за лечение: собрал кучу справок, отстоял очередь в налоговой, а в итоге получил копейки. С этими страховками будет еще хуже, не трать время».",
+        question: "Что ты выберешь?",
+        options: [
+          { text: "Согласиться: оставить деньги на руках, без оформления и без мороки", isCorrect: false },
+          { text: "Оформить договор накопительного страхования и подать заявление прямо в бухгалтерию", isCorrect: true }
+        ]
+      }
+    }
+  },
+
+  //  4. Пенсия — вопрос после 50 
+  {
+    id: "myth3",
+    number: "МИФ 04",
+    title: "МИФ 04 · ПЕНСИЯ — ВОПРОС ПОСЛЕ 50",
+    heading: "Пенсия — вопрос после 50",
+    info: "Участвовать в ДНПС можно, если до пенсии осталось не менее 3 лет и 2 месяцев. В программе государство удваивает взнос при тарифе от 1 до 3%. Чем раньше вы начинаете, тем дольше работает этот механизм.",
+    questions: {
+      q1: {
+        description: "Тебе {age} . Ты слышал про программу ДНПС, где государство удваивает взнос, если откладывать 1–3% от зарплаты. Но думаешь: «До пенсии ещё далеко, начну ближе к 50, успею». Коллега говорит: «Вот в 50 и займёшься, сейчас о другом голова болит».",
+        question: "Что ты выберешь?",
+        options: [
+          { text: "Согласиться, начать ближе к 50", isCorrect: false },
+          { text: "Оформить ДНПС сейчас (государство удвоит взнос)", isCorrect: true }
+        ]
+      },
+      q2: {
+        description: "Тебе {age} . Ты знаешь, что в ДНПС государство добавляет свои деньги. Друг говорит: «Какая разница, когда начинать? Государство всё равно удвоит. Начну в 45 — тоже получу добавку».",
+        question: "Что ты выберешь?",
+        options: [
+          { text: "Отложить, «государство всё равно добавит»", isCorrect: false },
+          { text: "Оформить сейчас, чтобы государство добавляло дольше", isCorrect: true }
+        ]
+      },
+      q3: {
+        description: "Тебе {age} . У тебя есть планы: машина, ремонт, путешествия. Ты думаешь: «Пенсия — это для тех, кому за 50. Мне сейчас важнее другие цели». Знакомый поддерживает: «Вот разбогатеешь — тогда и начнёшь».",
+        question: "Что ты выберешь?",
+        options: [
+          { text: "Подождать, пока появятся свободные деньги", isCorrect: false },
+          { text: "Оформить с минимальным тарифом 1% сейчас", isCorrect: true }
+        ]
+      }
+    }
+  },
+
+  //  5. Страхование — только при травме или смерти 
+  {
+    id: "myth4",
+    number: "МИФ 05",
+    title: "МИФ 05 · СТРАХОВАНИЕ — ТОЛЬКО ПРИ ТРАВМЕ ИЛИ СМЕРТИ",
+    heading: "Страхование — только при травме или смерти",
+    info: "Накопительное страхование — это «два в одном». В любом договоре обязательным является случай «достижение возраста» — вы гарантированно получаете накопленную сумму с доходностью 6% BYN при жизни, по окончании срока. А защита от травм, болезней или смерти — это дополнительные риски, которые вы подключаете по желанию.",
+    questions: {
+      q1: {
+        description: "Тебе {age} . Ты здоров, полон сил. Знакомый говорит: «Зачем тебе это страхование? Ты же не собираешься ломать ноги или болеть. Это просто выброшенные деньги на случай, который вряд ли произойдёт».",
+        question: "Что ты выберешь?",
+        options: [
+          { text: "Согласиться, не оформлять", isCorrect: false },
+          { text: "Оформить накопительное страхование (накопление + защита)", isCorrect: true }
+        ]
+      },
+      q2: {
+        description: "Тебе {age} . Ты думаешь: «Если и брать страхование, то только чтобы защитить себя от травм. А копить я и сам могу». Друг поддерживает: «Бери только рисковую часть, накопления тебе ни к чему».",
+        question: "Что ты выберешь?",
+        options: [
+          { text: "Отказаться, раз нельзя только защиту", isCorrect: false },
+          { text: "Оформить (накопление всё равно будет, и это плюс)", isCorrect: true }
+        ]
+      },
+      q3: {
+        description: "Тебе {age} . Ты активный человек. Коллега говорит: «Зачем тебе защита от травм? Сломал руку — гипс на месяц, и всё. Не стоит из-за этого оформлять бумажки. Да и копить по {money} BYN в месяц — так, на мороженое».",
+        question: "Что ты выберешь?",
+        options: [
+          { text: "Согласиться, травмы — ерунда", isCorrect: false },
+          { text: "Оформить (защита на время больничного + накопления)", isCorrect: true }
+        ]
+      }
+    }
+  },
+
+  //  6. Досрочно заберу — верну всё 
+  {
+    id: "myth6",
+    number: "МИФ 06",
+    title: "МИФ 06 · ДОСРОЧНО ЗАБЕРУ — ВЕРНУ ВСЁ",
+    heading: "Досрочно заберу — верну всё",
+    info: "Досрочное расторжение — это всегда потеря. Выкупная сумма (то, что выплачивает «Стравита» при расторжении) обычно меньше суммы уплаченных взносов. Плюс, если вы пользовались налоговым вычетом 13%, его придётся вернуть государству.",
+    questions: {
+      q1: {
+        description: "Тебе {age} . Ты оформляешь накопительное страхование и думаешь: «Это же мои деньги. Если мне срочно понадобятся {money} BYN, я просто приду и заберу свои накопления, как из банка. Ничего не потеряю».",
+        question: "Что ты выберешь?",
+        options: [
+          { text: "Оформить с мыслью «заберу в любой момент»", isCorrect: false },
+          { text: "Оформить как долгосрочный инструмент (понимая, что забрать досрочно — невыгодно)", isCorrect: true }
+        ]
+      },
+      q2: {
+        description: "Тебе {age} . Ты оформляешь договор на 5 лет с взносом {money} BYN в месяц. Друг говорит: «Зачем тебе 5 лет ждать? Через 2 года накопишь немного, расторгнешь договор, заберешь деньги и купишь себе технику. И накопления были, и вещь получил».",
+        question: "Что ты выберешь?",
+        options: [
+          { text: "Согласиться, так и сделать", isCorrect: false },
+          { text: "Оформить и не трогать до конца срока (иначе потеряю деньги)", isCorrect: true }
+        ]
+      },
+      q3: {
+        description: "Тебе {age} . Ты платишь {money} BYN в месяц. На работе задерживают зарплату, и ты думаешь: «Зачем я плачу эти взносы? Заберу деньги, пока они вообще не пропали. Потрачу на текущие нужды».",
+        question: "Что ты выберешь?",
+        options: [
+          { text: "Расторгнуть договор (забрать деньги)", isCorrect: false },
+          { text: "Продолжать платить или взять финансовые каникулы", isCorrect: true }
+        ]
+      }
+    }
+  }
+];
+
+// Текущий миф
+function currentMyth() {
+  return MYTHS[GAME_STATE.mythIndex] || MYTHS[0];
+}
+
+function updateMythHeader() {
+  const myth = currentMyth();
+
+  const eyebrow = document.querySelector('#screen-pick-card .intro .eyebrow');
+  if (eyebrow) eyebrow.textContent = myth.number;
+
+  const h1 = document.querySelector('#screen-pick-card .intro h1');
+  if (h1) h1.textContent = myth.heading;
+}
+
+
+
+function buildCalcData(monthly, years) {
+  const m = monthly;
+  const y = years;
+  const n = y * 12;
+
+  //  Наличные 
+  const nominal = m * n;
+  const real    = Math.round(nominal / Math.pow(1 + FIN_MODEL.inflation, y));
+  const loss    = nominal - real;
+
+  //  Страхование (капитализация ежемесячно)
+  const i   = FIN_MODEL.rate / 12;
+  const fv  = Math.round(m * (Math.pow(1 + i, n) - 1) / i);
+  const cap = fv - nominal;
+  const bonus = Math.round(nominal * FIN_MODEL.capBonusRate);
+  const total = fv + bonus;
+
+  return { monthly: m, years: y, months: n, nominal, real, loss, fv, cap, bonus, total };
+}
+
+let handState = 'idle'; 
+let animationFrameId = null;
+
+
+const HAND_MAX_Y = 120; 
+const HAND_MIN_Y = 290;  
+
+
+let currentY = 250; 
+let direction = -1; 
+let speed = 2.0;  
+
+// DOM Элементы
+const screenWelcome = document.getElementById('screen-welcome');
+const btnStartGame = document.getElementById('btn-start-game');
+const screenChooseHero = document.getElementById('screen-choose-hero'); 
+const btnGo            = document.getElementById('go');              
+const optButtons       = document.querySelectorAll('.opt');
+const screenStartCapital = document.getElementById('screen-start-capital');
+const btnStartMyths      = document.getElementById('btn-start-myths');
+const screenPickCard = document.getElementById('screen-pick-card');
+const screenQuestion = document.getElementById('screen-question');
+const screenResultLoss = document.getElementById('screen-result-loss'); 
+const screenResultWin = document.getElementById('screen-result-win');
+const btnPick = document.getElementById('pick');
+const handContainer = document.getElementById('hand');
+const deck = document.getElementById('deck');
+const fingerTip = document.getElementById('finger-tip');
+const screenFinal = document.getElementById('screen-final');
+const screenSummary = document.getElementById('screen-summary');
+
+const btnAgain = document.getElementById('btn-again');
+if (btnAgain) {
+  btnAgain.addEventListener('click', function () {
+    location.reload();
+  });
+}
+
+// Прогресс бар
+function updateProgressBar(step, delta) {
+  const target = step + (delta || 0);
+
+  document.querySelectorAll('.pg').forEach(function (pg) {
+    const rect = pg.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const dots  = pg.querySelectorAll('.dot');
+    const fill  = pg.querySelector('.fill');
+    const thumb = pg.querySelector('.thumb');
+    if (!dots.length || !thumb) return;
+
+    const idx = Math.max(0, Math.min(target, dots.length - 1));
+
+    dots.forEach(function (dot, i) {
+      dot.classList.toggle('hidden', i < idx);
+    });
+
+    const activeDot = dots[idx];
+    if (!activeDot) return;
+
+    const dotRect = activeDot.getBoundingClientRect();
+    const pgRect  = pg.getBoundingClientRect();
+    const dotCenterX = dotRect.left - pgRect.left + dotRect.width / 2;
+
+    thumb.style.left = dotCenterX + 'px';
+
+    if (fill) {
+      const firstRect = dots[0].getBoundingClientRect();
+      const firstCenterX = firstRect.left - pgRect.left + firstRect.width / 2;
+      fill.style.left  = (firstCenterX - 8) + 'px';
+      fill.style.width = Math.max(dotCenterX - firstCenterX + 8, 16) + 'px';
+    }
+  });
+}
+
+
+
+
+function showScreen(target) {
+  [screenWelcome, screenChooseHero, screenStartCapital, screenPickCard].forEach(function (s) {
+    if (s) s.style.display = (s === target) ? 'flex' : 'none';
+  });
+}
+
+// =====================================================
+// ЭКРАН ПРИВЕТСТВИЯ → ВЫБОР ПЕРСОНАЖА
+// =====================================================
+if (btnStartGame) {
+  btnStartGame.addEventListener('click', function (e) {
+    e.preventDefault(); // если это <a href="#start">, отменяем переход
+    showScreen(screenChooseHero);
+  });
+}
+
+
+
+// =====================================================
+// ВЫБОР ПЕРСОНАЖА → ВЫБОР КАРТОЧКИ
+// =====================================================
+
+optButtons.forEach(function (opt) {
+  opt.addEventListener('click', function () {
+    optButtons.forEach(function (x) {
+      x.setAttribute('aria-checked', x === opt ? 'true' : 'false');
+    });
+
+    const ageLabel = opt.dataset.age;
+    const ageYears = parseInt(opt.dataset.years, 10);
+
+    GAME_STATE.age       = ageYears;
+    GAME_STATE.ageLabel  = ageLabel;
+    GAME_STATE.mythIndex = 0;
+    GAME_STATE.steps     = (AGE_STEPS[ageYears] || []).slice();
+
+    GAME_STATE.currentCapital   = GAME_STATE.startCapital;
+    GAME_STATE.realCapital      = GAME_STATE.startCapital;
+    GAME_STATE.insuranceCapital = 0;
+    GAME_STATE.lastBonus        = 0;
+
+    if (btnGo) {
+      btnGo.textContent = 'Продолжить · ' + ageLabel;
+      btnGo.disabled = false;
+    }
+  });
+});
+
+// Сколько лет прибавится после текущего мифа
+function currentStepYears() {
+  return GAME_STATE.steps[GAME_STATE.mythIndex] || 0;
+}
+
+// Прибавить шаг, сдвинуть миф, обновить шапку
+function advanceMyth() {
+  const step = currentStepYears();
+  GAME_STATE.age      += step;
+  GAME_STATE.ageLabel  = pluralYears(GAME_STATE.age);
+  GAME_STATE.mythIndex = Math.min(GAME_STATE.mythIndex + 1, GAME_STATE.steps.length);
+
+  if (typeof syncAgeLabels === 'function') syncAgeLabels();
+}
+
+// Возраст на момент текущего мифа (до прибавки)
+function currentAge() {
+  return GAME_STATE.age;
+}
+
+// Проверка: дошли ли до пенсии
+function isPensionReached() {
+  return GAME_STATE.age >= GAME_STATE.pensionAge;
+}
+
+if (btnGo) {
+  btnGo.addEventListener('click', function () {
+     if (btnGo.disabled) return;          
+    if (!GAME_STATE.age) return; 
+    
+    showScreen(screenStartCapital);
+    syncAgeLabels();
+    renderStartCapitalScreen();
+    updateProgressBar(0); 
+     scheduleOnboarding();
+  });
+}
+
+if (btnStartMyths) {
+  btnStartMyths.addEventListener('click', function () {
+    cancelOnboardingSchedule();
+    closeOnboarding();
+
+    updateMythHeader(); 
+    showScreen(screenPickCard);
+    syncAgeLabels();
+    
+    resetPickCardScreen();
+    updateProgressBar(GAME_STATE.mythIndex);
+    
+  });
+}
+
+// =====================================================
+// СИНХРОНИЗАЦИЯ ВОЗРАСТА В ШАПКЕ (.stage-row)
+// =====================================================
+function syncAgeLabels() {
+  document.querySelectorAll('.stage-row > div:first-child b').forEach(function (el) {
+    el.textContent = GAME_STATE.ageLabel || '—';
+  });
+
+  const yearsLeft = GAME_STATE.age
+    ? Math.max(GAME_STATE.pensionAge - GAME_STATE.age, 0)
+    : '—';
+  document.querySelectorAll('.stage-row > div:last-child b').forEach(function (el) {
+    el.textContent = (yearsLeft === '—') ? '—' : pluralYears(yearsLeft);
+  });
+}
+
+// Рендер стартового капитала
+function renderStartCapitalScreen() {
+  const capital = GAME_STATE.startCapital;
+
+  // Кольцо — одна доля (100% наличные)
+  const ringEl = document.getElementById('ring-start-container');
+  if (ringEl) {
+    ringEl.innerHTML = generateRingSVG([[capital, '#056638']], capital);
+  }
+  
+  const valEl = document.getElementById('start-cash-val');
+  if (valEl) valEl.textContent = capital.toLocaleString();
+}
+
+// =====================================================
+// СБРОС ЭКРАНА ВЫБОРА КАРТОЧКИ
+// =====================================================
+function resetPickCardScreen() {
+ 
+  deck.classList.remove('is-paused');
+
+  handState = 'idle';
+  currentY  = 250;
+
+  if (animationFrameId) {
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = null;
+  }
+
+  
+  handContainer.style.transition = 'transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)';
+  handContainer.style.transform  = 'translateX(-50%) translateY(' + currentY + 'px)';
+
+  btnPick.innerText = 'НАЖМИ, ЧТОБЫ ВЫБРАТЬ';
+
+  document.querySelectorAll('.cardb').forEach(function (c) {
+    c.setAttribute('aria-pressed', 'false');
+  });
+}
+
+// Анимация руки в пределах карточек
+
+function animateHand() {
+  if (handState !== 'moving') return;
+
+  currentY += speed * direction;
+
+ 
+  if (currentY <= HAND_MAX_Y) {
+    currentY = HAND_MAX_Y;
+    direction = 1; 
+  } else if (currentY >= HAND_MIN_Y) {
+    currentY = HAND_MIN_Y;
+    direction = -1;
+  }
+
+  handContainer.style.transform = `translateX(-50%) translateY(${currentY}px)`;
+  animationFrameId = requestAnimationFrame(animateHand);
+}
+
+// обработка кликов
+btnPick.addEventListener('click', () => {
+
+  if (handState === 'idle') {
+    //первый клик
+    handState = 'moving';
+   
+    handContainer.style.transition = 'none';
+    
+    currentY = HAND_MIN_Y;
+    direction = -1; 
+    handContainer.style.transform = `translateX(-50%) translateY(${currentY}px)`;
+    
+    btnPick.innerText = "ВЫБРАТЬ ЭТУ КАРТОЧКУ";
+
+    // Запускаем движение
+    animateHand();
+
+  } else if (handState === 'moving') {
+    // 2 клик
+    handState = 'dropping';
+    cancelAnimationFrame(animationFrameId);
+
+    
+    deck.classList.add('is-paused');
+
+   
+    handContainer.style.transition = 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)';
+
+    //  точные координаты кончика пальца на экране
+    const fingerRect = fingerTip.getBoundingClientRect();
+    const targetX = fingerRect.left + fingerRect.width / 2;
+    const targetY = fingerRect.top + fingerRect.height / 2;
+
+    //  нахожу карточку через сравнение координат
+    const allCards = document.querySelectorAll('.cardb');
+    let closestCard = null;
+    let minDistance = Infinity;
+
+    allCards.forEach(card => {
+      const cardRect = card.getBoundingClientRect();
+      const cardCenterX = cardRect.left + cardRect.width / 2;
+      const cardCenterY = cardRect.top + cardRect.height / 2;
+
+      const distanceX = Math.abs(cardCenterX - targetX);
+      const distanceY = Math.abs(cardCenterY - targetY);
+
+      if (distanceX < minDistance && distanceY < 80) {
+        minDistance = distanceX;
+        closestCard = card;
+      }
+    });
+
+    let card = closestCard || allCards[Math.floor(Math.random() * allCards.length)];
+
+    const questionId = card.getAttribute('data-question-id');
+const myth = currentMyth();
+const selectedQuestion = myth.questions[questionId];
+
+card.setAttribute('aria-pressed', 'true');
+handContainer.style.transform = `translateX(-50%) translateY(${currentY + 20}px)`;
+
+setTimeout(() => {
+  renderQuestionScreen(myth, selectedQuestion);
+}, 600);
+  }
+});
+
+// открытие и заполнение экрана с вопросом
+function renderQuestionScreen(mythInfo, questionData) {
+  
+  document.getElementById('myth-title-text').innerText = mythInfo.title;
+ 
+  const infoEl = document.querySelector('.alt .t-caption');
+  if (infoEl) {
+    infoEl.innerText = mythInfo.info;
+  }
+
+  const moneyValue = randomMoney();
+  const yearsStep  = currentStepYears() || 5;
+
+   questionData.calcData = buildCalcData(moneyValue, yearsStep);
+
+  const description = questionData.description
+  .replace(/\{age\}/g,   GAME_STATE.ageLabel)
+  .replace(/\{money\}/g, moneyValue);
+
+document.getElementById('myth-description-text').innerText = description;
+  document.getElementById('myth-question-text').innerText = questionData.question;
+
+  const answersContainer = document.getElementById('answers-container');
+  answersContainer.innerHTML = '';
+
+  questionData.options.forEach((option) => {
+    const btn = document.createElement('button');
+    btn.className = 'btn s w t-body';
+    btn.innerText = option.text;
+
+    btn.addEventListener('click', () => {
+  GAME_STATE.lastQuestion      = questionData;     
+  GAME_STATE.lastAnswerCorrect = !!option.isCorrect;  
+
+  if (option.isCorrect) {
+   
+    GAME_STATE.insuranceCapital += questionData.calcData.total;
+    GAME_STATE.lastBonus         = questionData.calcData.bonus;
+    renderResultWinScreen(questionData);
+  } else {
+    GAME_STATE.currentCapital += questionData.calcData.nominal;
+    GAME_STATE.realCapital    += questionData.calcData.real;
+    renderResultLossScreen(questionData);
+  }
+});
+
+    answersContainer.appendChild(btn);
+  });
+
+  screenPickCard.style.display = 'none';
+  screenQuestion.style.display = 'flex';
+   updateProgressBar(GAME_STATE.mythIndex);
+   
+}
+
+
+// Функция отрисовки SVG-кольца диаграммы капитала
+function generateRingSVG(segs, total) {
+  var sum = segs.reduce(function(a, s) { return a + s[0]; }, 0), off = 0, out = '';
+  segs.forEach(function(s) {
+    var len = (s[0] / sum) * 100;
+    out += '<circle cx="72" cy="72" r="63" fill="none" stroke="' + s[1] + '" stroke-width="18" pathLength="100" stroke-dasharray="' + len + ' ' + (100 - len) + '" stroke-dashoffset="' + (-off) + '"/>';
+    off += len;
+  });
+  return '<svg viewBox="0 0 144 144" width="144" height="144" aria-hidden="true">' + out + '</svg>' +
+         '<div class="mid "><b class="t-amount">' + (total ?? sum).toLocaleString() + '</b><span class="t-body muted">BYN</span></div>';
+}
+
+
+function updateSummaryHeader(screenId) {
+  const futureAge = GAME_STATE.age + currentStepYears();
+  document.querySelectorAll('#' + screenId + ' .stage-row > div:first-child b').forEach(function (el) {
+    el.textContent = pluralYears(futureAge);
+  });
+  document.querySelectorAll('#' + screenId + ' .stage-row > div:last-child b').forEach(function (el) {
+    el.textContent = pluralYears(Math.max(GAME_STATE.pensionAge - futureAge, 0));
+  });
+}
+
+
+
+
+// ----------------------------------------------------
+//  ОТОБРАЖЕНИЕ РЕЗУЛЬТАТА: ОСТАВИЛ НАЛИЧНЫМИ 
+// ----------------------------------------------------
+function renderResultLossScreen(questionData) {
+   const c = questionData.calcData;
+
+  
+  document.getElementById('loss-nominal').innerText = `${c.nominal.toLocaleString()} BYN`;
+  document.getElementById('loss-real').innerText    = `≈ ${c.real.toLocaleString()} BYN`;
+  document.getElementById('loss-diff').innerText    = `−${c.loss.toLocaleString()} BYN`;
+
+  document.getElementById('alt-formula-text').innerText   = `Взносы · ${c.monthly} BYN/мес × ${c.months} мес.`;
+  document.getElementById('alt-formula-base').innerText   = `${c.nominal.toLocaleString()} BYN`;
+  document.getElementById('alt-formula-cap').innerText    = `+${(c.cap + c.bonus).toLocaleString()} BYN`;
+  document.getElementById('alt-formula-total').innerText  = `${c.total.toLocaleString()} BYN`;
+
+  const futureAge = GAME_STATE.age + c.years;
+
+
+  document.querySelectorAll('.result-age').forEach(function (el) {
+    el.textContent = pluralYears(futureAge);
+  });
+  document.querySelectorAll('.result-left').forEach(function (el) {
+    el.textContent = pluralYears(Math.max(GAME_STATE.pensionAge - futureAge, 0));
+  });
+
+  const myth = currentMyth();
+  document.querySelectorAll('.result-myth-label').forEach(function (el) {
+    const label = myth.title.replace(/^МИФ\s*\d+\s*·\s*/i, '');
+    el.textContent = 'Миф ' + (GAME_STATE.mythIndex + 1) + ' · «' + label + '»';
+  });
+
+  document.querySelectorAll('.result-years-text').forEach(function (el) {
+    el.textContent = 'Прошло ' + pluralYears(c.years);
+  });
+  document.querySelectorAll('.result-caption-years').forEach(function (el) {
+    el.textContent = 'Накопленная сумма за ' + pluralYears(c.years);
+  });
+  document.querySelectorAll('.result-total-years').forEach(function (el) {
+    el.textContent = 'Итого за ' + pluralYears(c.years);
+  });
+  
+
+  screenQuestion.style.display = 'none';
+  screenResultLoss.style.display = 'flex';
+  
+}
+
+// ----------------------------------------------------
+//  ОТОБРАЖЕНИЕ РЕЗУЛЬТАТА: ВЫБРАЛ СТРАХОВАНИЕ 
+// ----------------------------------------------------
+function renderResultWinScreen(questionData) {
+  const c = questionData.calcData;
+
+  
+  document.getElementById('win-total-sum').innerHTML = `${c.total.toLocaleString()} <small class="t-body">BYN</small>`;
+  document.getElementById('win-formula-text').innerHTML = `Страховой взнос<br>${c.monthly} BYN/мес × ${c.months} месяцев`;
+  document.getElementById('win-base-sum').innerText = `${c.nominal.toLocaleString()} BYN`;
+  document.getElementById('win-cap-bonus').innerText = `+${(c.cap + c.bonus).toLocaleString()} BYN`;
+
+   GAME_STATE.lastBonus = c.bonus;
+
+const futureAge = GAME_STATE.age + c.years;
+
+  document.querySelectorAll('.result-age').forEach(function (el) {
+    el.textContent = pluralYears(futureAge);
+  });
+  document.querySelectorAll('.result-left').forEach(function (el) {
+    el.textContent = pluralYears(Math.max(GAME_STATE.pensionAge - futureAge, 0));
+  });
+
+  const myth = currentMyth();
+  document.querySelectorAll('.result-myth-label').forEach(function (el) {
+    const label = myth.title.replace(/^МИФ\s*\d+\s*·\s*/i, '');
+    el.textContent = 'Миф ' + (GAME_STATE.mythIndex + 1) + ' · «' + label + '»';
+  });
+
+  document.querySelectorAll('.result-years-text').forEach(function (el) {
+    el.textContent = 'Прошло ' + pluralYears(c.years);
+  });
+  document.querySelectorAll('.result-caption-years').forEach(function (el) {
+    el.textContent = 'Накопленная сумма за ' + pluralYears(c.years);
+  });
+  document.querySelectorAll('.result-total-years').forEach(function (el) {
+    el.textContent = 'Итого за ' + pluralYears(c.years);
+  });
+
+  screenQuestion.style.display = 'none';
+  screenResultWin.style.display = 'flex';
+  
+}
+
+// ----------------------------------------------------
+// ПЕРЕХОД К ОБЩИМ РЕЗУЛЬТАТАМ ПО КНОПКЕ "ПРОДОЛЖИТЬ ИГРУ"
+// ----------------------------------------------------
+document.querySelectorAll('.btn-next-game').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+   
+     screenResultLoss.style.display = 'none';
+    screenResultWin.style.display  = 'none';
+
+    screenSummary.style.display = 'flex';
+     updateProgressBar(GAME_STATE.mythIndex);
+
+    renderSummaryScreen(GAME_STATE.lastQuestion, GAME_STATE.lastAnswerCorrect);
+
+        
+  });
+});
+
+// ==================
+// ОБЩИЙ ИТОГ МИФА 
+// ==================
+function renderSummaryScreen(questionData, isCorrect) {
+  const c = questionData.calcData;
+
+  const futureAge = GAME_STATE.age + c.years;
+
+  document.querySelectorAll('#screen-summary .stage-row > div:first-child b').forEach(function (el) {
+    el.textContent = pluralYears(futureAge);
+  });
+  document.querySelectorAll('#screen-summary .stage-row > div:last-child b').forEach(function (el) {
+    el.textContent = pluralYears(Math.max(GAME_STATE.pensionAge - futureAge, 0));
+  });
+
+  const cash = GAME_STATE.currentCapital   || 0;
+  const ins  = GAME_STATE.insuranceCapital || 0;
+
+  const ringEl = document.getElementById('ring-win-container');
+  if (ringEl) {
+    ringEl.innerHTML = generateRingSVG([
+      [cash, '#056638'],
+      [ins,  '#005aa7']
+    ], cash + ins);
+  }
+
+  const cashEl = document.getElementById('summary-win-cash');
+  if (cashEl) cashEl.textContent = cash.toLocaleString();
+
+  const realEl = document.getElementById('summary-loss-diff');
+  if (realEl) realEl.textContent = '≈' + (GAME_STATE.realCapital || 0).toLocaleString();
+
+  const insEl = document.getElementById('summary-win-ins');
+  if (insEl) insEl.textContent = ins.toLocaleString();
+
+  
+  // --- Щит ---
+  const shield = document.getElementById('summary-shield');
+  if (shield) {
+    const useEl = shield.querySelector('.mk use');
+    if (isCorrect) {
+      shield.classList.add('on');
+      if (useEl) useEl.setAttribute('href', '#sh');
+    } else {
+      shield.classList.remove('on');
+      if (useEl) useEl.setAttribute('href', '#sh-muted');
+    }
+  }
+  updateProgressBar(GAME_STATE.mythIndex, 1);
+}
+
+// ================
+// ФИНАЛЬНЫЙ ЭКРАН
+// =================
+function showFinalScreen() {
+  
+  [screenWelcome, screenChooseHero, screenStartCapital, screenPickCard,
+ screenQuestion, screenResultWin, screenResultLoss, screenSummary].forEach(function (s) {
+    if (s) s.style.display = 'none';
+  });
+
+  if (screenFinal) {
+    screenFinal.style.display = 'flex';
+  }
+
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll('.btn-next-myth').forEach(function (btn) {
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+
+   screenSummary.style.display = 'none';
+
+    advanceMyth();
+
+   
+
+    if (isPensionReached()) {
+        showFinalScreen();
+      return;
+    }
+
+    updateMythHeader();
+    screenPickCard.style.display = 'flex';
+    resetPickCardScreen();
+    syncAgeLabels();
+     updateProgressBar(GAME_STATE.mythIndex);
+    
+  });
+});
+
+
+// ===========
+// ОНБОРДИНГ
+// ==========
+const onboarding       = document.getElementById('onboarding');
+const onboardingSlides = document.querySelectorAll('.onboarding__slide');
+
+let onboardingStep    = 0;
+let onboardingTimerId = null;
+
+function renderOnboardingStep() {
+  onboardingSlides.forEach(function (slide, i) {
+    slide.classList.toggle('is-active', i === onboardingStep);
+  });
+}
+
+function openOnboarding(startStep) {
+  if (!onboarding) return;
+  onboardingStep = startStep || 0;
+  renderOnboardingStep();
+  onboarding.classList.add('is-visible');
+  onboarding.setAttribute('aria-hidden', 'false');
+}
+
+function closeOnboarding() {
+  if (!onboarding) return;
+  onboarding.classList.remove('is-visible');
+  onboarding.setAttribute('aria-hidden', 'true');
+  onboardingStep = 0;
+}
+
+function nextOnboardingStep() {
+  if (onboardingStep < onboardingSlides.length - 1) {
+    onboardingStep++;
+    renderOnboardingStep();
+  }
+}
+
+function prevOnboardingStep() {
+  if (onboardingStep > 0) {
+    onboardingStep--;
+    renderOnboardingStep();
+  } else {
+    closeOnboarding();
+  }
+}
+
+document.querySelectorAll('.onboarding__next').forEach(function (btn) {
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    nextOnboardingStep();
+  });
+});
+
+onboarding.querySelectorAll('.back').forEach(function (btn) {
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    prevOnboardingStep();
+  });
+});
+
+document.querySelectorAll('.onboarding__finish').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    closeOnboarding();
+  });
+});
+
+
+function scheduleOnboarding() {
+  if (onboardingTimerId) clearTimeout(onboardingTimerId);
+  onboardingTimerId = setTimeout(function () {
+    openOnboarding(0);
+  }, 2000);
+}
+
+function cancelOnboardingSchedule() {
+  if (onboardingTimerId) {
+    clearTimeout(onboardingTimerId);
+    onboardingTimerId = null;
+  }
+}
