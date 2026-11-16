@@ -5,168 +5,79 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="../css/stravita_style.css">
 <title>Подробнее</title>
-<style>
-/* =========================================
-   СПЕЦИФИЧНЫЕ СТИЛИ ДЛЯ ЭКРАНА
-   ========================================= */
 
-.screen {
-  max-width: 430px;
-  margin: 0 auto;
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4); /* 16px между секциями */
-}
-
-/* Шапка */
-.head { height: 40px; display: flex; align-items: center; justify-content: space-between; }
-.head .l { display: flex; align-items: center; gap: var(--space-3); }
-.head img { width: 40px; height: 40px; object-fit: contain; }
-.head h1 { font-size: 20px; font-weight: 700; color: var(--headers-and-main); }
-
-/* Карточки */
-.card {
-  background: var(--card);
-  border: 1px solid var(--frames);
-  border-radius: var(--radius-xl);
-  padding: var(--space-3); /* 12px */
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3); /* 12px */
-}
-
-.row { display: flex; align-items: center; justify-content: space-between; }
-h2 { font-size: 16px; font-weight: 700; color: var(--headers-and-main); }
-
-/* Чипсы (плашки) */
-.chip {
-  background: var(--positive-state-bg);
-  color: var(--positive-state);
-  font-size: 12px;
-  font-weight: 600;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-pill);
-  white-space: nowrap;
-}
-
-/* Диаграмма-пончик */
-.donut { position: relative; width: 148px; height: 148px; margin: 0 auto; }
-.donut svg { position: absolute; inset: 0; transform: rotate(-90deg); }
-.donut .c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-.donut b { font-size: 30px; font-weight: 800; }
-.donut span { font-size: 12px; color: var(--notes); }
-
-/* Продукты (список внутри капитала) */
-.prods { display: flex; flex-direction: column; gap: var(--space-2); } /* 8px */
-.prod {
-  background: var(--screen);
-  border: 1px solid var(--frames);
-  border-radius: var(--radius-md); /* 12px */
-  padding: var(--space-2); /* 8px */
-  display: flex;
-  gap: var(--space-2); /* 8px */
-  align-items: flex-start;
-}
-.pi {
-  width: 30px; height: 30px;
-  border-radius: var(--radius-sm); /* 8px */
-  background: var(--card);
-  display: flex; align-items: center; justify-content: center;
-  flex: none;
-  color: var(--headers-and-main);
-}
-.pi svg, .ev .ic svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.pi svg { width: 20px; height: 20px; }
-
-.info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); } /* 4px */
-.info .t { display: flex; justify-content: space-between; gap: var(--space-2); align-items: center; }
-.info .t span { font-size: 13px; font-weight: 600; }
-.info .t b { font-size: 15px; font-weight: 700; white-space: nowrap; }
-.info p { font-size: 12px; line-height: 17px; color: var(--notes); }
-.info p.k { font-size: 13px; line-height: 18px; font-weight: 700; }
-
-/* Блок "Будущая пенсия" */
-.pension {
-  background: var(--accent);
-  color: #fefefe;
-  border-radius: var(--radius-xl); /* 18px */
-  padding: var(--space-3); /* 12px */
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2); /* 8px */
-}
-.pension h2 { color: #fefefe; }
-.pension .chip { background: rgba(255,255,255,.14); color: #fefefe; }
-.big { font-size: 30px; font-weight: 800; }
-.big small { font-size: 14px; font-weight: 500; }
-.split { display: flex; gap: var(--space-2); align-items: flex-start; }
-.split > div { flex: 1; display: flex; flex-direction: column; gap: 3px; }
-.split small { font-size: 12px; color: #cadcff; }
-.split b { font-size: 16px; font-weight: 700; }
-.split .plus { flex: none; font-size: 20px; color: #cadcff; align-self: center; }
-.pension .foot { font-size: 13px; color: #cadcff; }
-
-/* Блок "Страховой щит" внутри карточки */
-.card .shield {
-  border: 1px solid var(--frames);
-  border-radius: var(--radius-lg); /* 16px */
-  padding: var(--space-3); /* 12px */
-  display: flex;
-  align-items: center;
-  gap: var(--space-3); /* 12px */
-  background: var(--card);
-}
-.card .shield .sb {
-  width: 39px; height: 39px;
-  border-radius: var(--radius-md); /* 12px */
-  background: var(--positive-state-bg);
-  display: flex; align-items: center; justify-content: center;
-  color: var(--positive-state);
-}
-.card .shield .sb svg { width: 30px; height: 30px; fill: var(--positive-state); stroke: var(--positive-state); stroke-width: 2; }
-.card .shield .tx { flex: 1; display: flex; flex-direction: column; gap: var(--space-1); } /* 4px */
-.card .shield .tx b { font-size: 14.8px; font-weight: 600; color: var(--headers-and-main); }
-
-
-/* Условия страхования */
-.conds { display: flex; gap: var(--space-3); } /* 12px */
-.conds > div { flex: 1; display: flex; flex-direction: column; gap: var(--space-1); } /* 4px */
-.conds small { font-size: 12px; color: var(--notes); }
-.conds b { font-size: 18px; font-weight: 700; }
-.conds i { width: 1px; height: 40px; background: var(--frame-blue); flex: none; }
-
-/* Журнал событий */
-.log h2 { display: flex; align-items: center; gap: var(--space-2); } /* 8px */
-.log h2 svg { width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ev { display: flex; gap: var(--space-2); align-items: flex-start; } /* 8px */
-.ev .age { width: 38px; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); font-size: 12px; font-weight: 700; color: var(--notes); white-space: nowrap; }
-.ev .ic { width: 32px; height: 32px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; }
-.ev .ic svg { width: 18px; height: 18px; }
-.ev .tx { flex: 1; display: flex; flex-direction: column; gap: var(--space-1); } /* 4px */
-.ev .tx b { font-size: 13px; line-height: 18px; font-weight: 600; }
-.ev .tx span { font-size: 12px; line-height: 17px; color: var(--notes); }
-</style>
 <body>
 
 <!-- Спрайт иконок -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
   <symbol id="q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></symbol>
-  <symbol id="banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
-  <symbol id="shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
-  <symbol id="landmark" viewBox="0 0 24 24"><path d="M10 18v-7M14 18v-7M18 18v-7M6 18v-7M3 22h18"/><path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z"/></symbol>
-  <symbol id="shield-off" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M5 5a1 1 0 0 0-1 1v7c0 5 3.5 7.5 7.67 8.94a1 1 0 0 0 .67.01c2.35-.82 4.48-1.97 5.9-3.71"/><path d="M9.309 3.652A12.252 12.252 0 0 0 11.24 2.28a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1v7a9.784 9.784 0 0 1-.08 1.264"/></symbol>
-  <symbol id="heart-pulse" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></symbol>
-  <symbol id="history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
-  <symbol id="sh" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> 
+    <circle cx="12" cy="12" r="10"/>
+    <path d="M12 8v4M12 16h.01"/>
+  </symbol>
+  <symbol id="b" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m12 8-4 4 4 4M16 12H8"/></symbol>
+  <symbol id="bank" viewBox="0 0 24 24"><path d="M10 18v-7M14 18v-7M18 18v-7M6 18v-7M3 22h18"/><path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z"/></symbol>
+  <symbol id="sh" viewBox="0 0 24 24">
+    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" fill="currentColor"/>
+    <path d="m9 12 2 2 4-4" fill="none" stroke="var(--card)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="back" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m12 8-4 4 4 4M16 12H8"/></symbol>
+  <symbol id="coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4m8.71 3.88.7.71-2.82 2.82"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></symbol>
+  <symbol id="down" viewBox="0 0 12 12"><path d="M6.0004 2.4996V9.5004M2.5 6L6.0004 9.5004L9.5008 6"/></symbol>
+  <symbol id="flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></symbol>
+  <symbol id="arrows" viewBox="0 0 24 24"><path d="m2 9 3-3 3 3M13 18H7a2 2 0 0 1-2-2V6M22 15l-3 3-3-3M11 6h6a2 2 0 0 1 2 2v10"/></symbol>
+  <symbol id="calendar" viewBox="0 0 24 24">
+    <rect width="18" height="18" x="3" y="4" rx="2"/>
+    <path d="M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>
+  </symbol>
+  <symbol id="bandage" viewBox="0 0 24 24"> 
+    <rect width="20" height="12" x="2" y="6" rx="2"/>
+    <path d="M10 10.01h.01M10 14h.01M14 10h.01M14 14h.01M18 6v11.5M6 6v12"/>
+  </symbol>
+  <symbol id="disabled-person" viewBox="0 0 24 24"> 
+    <circle cx="16" cy="4" r="1"/>
+    <path d="m18 19 1-7-6 1M5 8l3-3 5.5 3-2.36 3.5M4.24 14.5a5 5 0 0 0 6.88 6M13.76 17.5a5 5 0 0 0-6.88-6"/>
+  </symbol>
+  <symbol id="hat" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+  <symbol id="wallet" viewBox="0 0 24 24">
+    <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+    <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+  </symbol>
+  <symbol id="person" viewBox="0 0 24 24">
+    <circle cx="12" cy="8" r="5"/>
+    <path d="M20 21a8 8 0 0 0-16 0"/>
+  </symbol>
+   <symbol id="town" viewBox="0 0 24 24">
+    <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18ZM6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/>
+  </symbol>
+  <symbol id="luggage" viewBox="0 0 24 24">
+    <path d="M2.33301 11.667C4.22801 12.487 7.62101 13.671 12 13.671M12 13.671C16.379 13.671 19.772 12.488 21.667 11.667M12 13.671V12.333M12 13.671V15.333M8.33301 6.33299V2.99999C8.33301 2.26399 8.93101 1.66699 9.66701 1.66699H14.333C15.069 1.66699 15.667 2.26399 15.667 2.99999V6.33299" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M5.00001 6.33301H18.999C20.472 6.33301 21.666 7.52706 21.666 9.00001V17.666C21.666 19.139 20.472 20.333 18.999 20.333H5.00001C3.52706 20.333 2.33301 19.139 2.33301 17.666V9.00001C2.33301 7.52706 3.52706 6.33301 5.00001 6.33301Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke=#16392c/>
+  </symbol>
+  <symbol id="house" viewBox="0 0 24 24">
+    <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
+    <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+  </symbol>
+  <symbol id="arrow-up-corner" viewBox="0 0 24 24">
+    <path d="M13.4135 14.5869L14.5866 7.1804L7.18008 6.00732M14.5866 7.1804L6.00701 13.4138" stroke-width="1.8" stroke-linecap="round" stroke="#95C22A"/>
+  </symbol>
+  <symbol id="sh-muted" viewBox="0 0 24 24">
+  <path d="M9 12l2 2 4-4M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" stroke-width="1.8" stroke-linecap="round" stroke="#979998" fill="none"/>
+</symbol>
+<symbol id="bn" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+<symbol id="sh-blue" viewBox="0 0 24 24">
+  <path d="M9.00048 11.9995L11.0003 13.9995L14.9999 9.9994M19.9994 13C19.9994 18.0001 16.4997 20.5002 12.3401 21.9502C12.1223 22.0241 11.8857 22.0205 11.6702 21.9402C7.50063 20.5002 4.00098 18.0001 4.00098 13V5.99972C4.00098 5.7345 4.10632 5.48014 4.29384 5.2926C4.48136 5.10505 4.73569 4.99969 5.00088 4.99969C7.00068 4.99969 9.50043 3.79965 11.2403 2.2796C11.4521 2.0986 11.7216 1.99915 12.0002 1.99915C12.2788 1.99915 12.5483 2.0986 12.7601 2.2796C14.5099 3.80965 16.9997 4.99969 18.9995 4.99969C19.2647 4.99969 19.519 5.10505 19.7065 5.2926C19.894 5.48014 19.9994 5.7345 19.9994 5.99972V13Z" stroke-width="1.8" stroke-linecap="round" stroke="#005AA7"/>
+</symbol>
 </svg>
 
+
 <main class="screen">
-  <header class="head">
+  <header class="head-details">
     <div class="l">
       <img src="../images/logo.png" alt="Логотип">
-      <h1>Подробнее</h1>
+      <h1 class="t-amount">Подробнее</h1>
     </div>
     <button class="ib" aria-label="Закрыть">
       <svg><use href="#x"/></svg>
@@ -174,111 +85,86 @@ h2 { font-size: 16px; font-weight: 700; color: var(--headers-and-main); }
   </header>
 
   <section class="card">
-    <div class="row" style="height:24px">
-      <h2>Капитал</h2>
-      <span class="chip">ДНПС подключено</span>
+    <div class="top_of_cards" style="height:24px">
+      <p class="t-card">Капитал</p>
+      <div class="myth">
+        <p class="t-myth green">ДНПС подключено</p>
+      </div>
     </div>
-    <div class="donut">
+    <div class="donut-details">
       <svg viewBox="0 0 148 148" width="148" height="148" aria-hidden="true">
         <circle cx="74" cy="74" r="63" fill="none" stroke="#1b6b3a" stroke-width="22" pathLength="100" stroke-dasharray="26.5 73.5" stroke-dashoffset="0"/>
         <circle cx="74" cy="74" r="63" fill="none" stroke="#005aa7" stroke-width="22" pathLength="100" stroke-dasharray="39.8 60.2" stroke-dashoffset="-26.5"/>
         <circle cx="74" cy="74" r="63" fill="none" stroke="#e8c44f" stroke-width="22" pathLength="100" stroke-dasharray="33.7 66.3" stroke-dashoffset="-66.3"/>
       </svg>
-      <div class="c"><b>45 200</b><span>BYN</span></div>
+      <div class="c"><p class="t-amount">45 200</p><span class="t-body muted">BYN</span></div>
     </div>
     <div class="prods">
       <div class="prod">
-        <div class="pi"><svg><use href="#banknote"/></svg></div>
-        <div class="info">
-          <div class="t"><span>Наличные</span><b>12 000 BYN</b></div>
-          <p>Доходность ≈0%</p>
+        <div class="pi">
+          <svg class="green-stroke"><use href="#bn"/></svg>
+        </div>
+        <div class="info-details">
+          <div class="t"><p class="t-body">Наличные</p><p class="t-card">12 000 BYN</p></div>
+          <p class="t-caption muted">Доходность ≈0%</p>
         </div>
       </div>
       <div class="prod">
-        <div class="pi"><svg><use href="#shield-check"/></svg></div>
-        <div class="info">
-          <div class="t"><span>Страховой вклад</span><b>18 000 BYN</b></div>
-          <p>Доход по договору + возможный бонус</p>
-          <p class="k" style="color:var(--accent)">8,5%/год + бонус</p>
+        <div class="pi"><svg class="blue-stroke"><use href="#sh-blue"/></svg></div>
+        <div class="info-details">
+          <div class="t"><p class="t-body">Страховой вклад</p><p class="t-card">18 000 BYN</b></div>
+          <p class="t-caption muted">Доход по договору + возможный бонус</p>
+          <p class="t-card blue" +>8,5%/год + бонус</p>
         </div>
       </div>
       <div class="prod">
-        <div class="pi"><svg><use href="#landmark"/></svg></div>
-        <div class="info">
-          <div class="t"><span>ДНПС</span><b>15 200 BYN</b></div>
-          <p>С гос. софинансированием</p>
-          <p class="k" style="color:#e8c44f">Взнос 150 BYN/мес</p>
+        <div class="pi"><svg class="yellow-stroke"><use href="#bank"/></svg></div>
+        <div class="info-details">
+          <div class="t"><p class="t-body">ДНПС</p><p class="t-card">15 200 BYN</p></div>
+          <p class="t-caption muted">С гос. софинансированием</p>
+          <p class="t-card" style="color:var(--yellow)">Взнос 150 BYN/мес</p>
         </div>
       </div>
     </div>
   </section>
 
   <section class="pension">
-    <div class="row">
-      <h2>Будущая пенсия</h2>
-      <span class="chip">Прогноз</span>
+    <div class="top_of_cards">
+      <h2 class="t-card">Будущая пенсия</h2>
+      <div class="myth" style="background-color: #ffffff24;">
+        <p class="t-myth" style="color: white;">Прогноз</p>
+      </div>
     </div>
-    <div class="big">3 050 <small>BYN/мес</small></div>
+    <div class="t-heading-lg">3 050 <small class="t-body">BYN/мес</small></div>
     <div class="split">
-      <div><small>Базовая</small><b>1 250</b></div>
+      <div><small class="t-caption">Базовая</small><b>1 250</b></div>
       <span class="plus">+</span>
-      <div><small>ДНПС</small><b>1 800</b></div>
+      <div><small>ДНПС</small><b class="t-card">1 800</b></div>
     </div>
-    <p class="foot">До пенсии — 25 лет</p>
+    <small class="t-caption" style=" color: #cadcff;">До пенсии — 25 лет</small>
   </section>
 
   <section class="card">
+
      <div class="shield on w">
-        <span class="mk">
-          <svg viewBox="0 0 24 24"><use href="#sh"/><path d="m9 12 2 2 4-4" fill="none" stroke="var(--positive-state-bg)"/></svg>
-        </span>
-        <div class="tx">
-          <b class="t-card">Страховой щит</b>
-          <span class="t-caption">Защита от рисков</span>
-        </div>
-        <span class="ib"><svg><use href="#q"/></svg></span>
+      <span class="mk">
+        <svg viewBox="0 0 24 24"><use href="#sh"/><path d="m9 12 2 2 4-4" fill="none" stroke="var(--positive-state-bg)"/></svg>
+      </span>
+      <div class="tx">
+        <b class="t-card">Страховой щит</b>
+        <span class="t-caption">Защита от рисков</span>
       </div>
-      
+      <span class="ib"><svg><use href="#q"/></svg></span>
+    </div>
+
     <div class="conds">
-      <div><small>Страховой взнос / мес</small><b>80 BYN</b></div>
+      <div><p class="t-caption muted">Страховой взнос / мес</p><p class="t-card">80 BYN</p></div>
       <i></i>
-      <div><small>Страховая сумма</small><b>5 000 BYN</b></div>
+      <div><p class="t-caption muted">Страховая сумма</p><p class="t-card">5 000 BYN</p></div>
     </div>
   </section>
 
-  <section class="card log">
-    <h2><svg><use href="#history"/></svg>Журнал событий</h2>
-    <div class="ev">
-      <div class="age">
-        <div class="ic" style="background:var(--info);color:var(--accent)"><svg><use href="#shield-off"/></svg></div>
-        25 лет
-      </div>
-      <div class="tx">
-        <b>Отказался от страхования</b>
-        <span>Без страховой защиты</span>
-      </div>
-    </div>
-    <div class="ev">
-      <div class="age">
-        <div class="ic" style="background:var(--loss-bg);color:var(--loss)"><svg><use href="#heart-pulse"/></svg></div>
-        28 лет
-      </div>
-      <div class="tx">
-        <b>Заболел. Заплатил 2 500 BYN из своих</b>
-        <span style="color:var(--loss)">−2 500 BYN</span>
-      </div>
-    </div>
-    <div class="ev">
-      <div class="age">
-        <div class="ic" style="background:var(--positive-state-bg);color:var(--positive-state)"><svg><use href="#shield-check"/></svg></div>
-        30 лет
-      </div>
-      <div class="tx">
-        <b>Заключил договор</b>
-        <span style="color:var(--positive-state)">Защита активна · взнос 200 BYN/мес</span>
-      </div>
-    </div>
-  </section>
+  
 </main>
 </body>
 </html>

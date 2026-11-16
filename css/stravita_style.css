@@ -11,7 +11,7 @@
   --info:#edf6ff;
   --frame-blue:#d7e5f5;
   --card-color:#d8eea4;
-
+  --yellow: #E8C44F;
 
   --positive-state-bg:#eaf3e4;
   --loss-bg:#fbefeb;
@@ -108,6 +108,16 @@ a {
 .green{
   color: var(--positive-state);
 }
+.green-stroke{
+  stroke: var(--positive-state);
+}
+.blue-stroke{
+  stroke: var(--accent);
+}
+.yellow-stroke{
+  stroke: var(--yellow);
+}
+
 /* Браузеры по умолчанию стилизуют кнопки очень по-разному: 
 в Safari они одни, в Chrome другие, в Windows третьи. 
 Если этого не сделать, ваши красивые кнопки с кастомным дизайном 
@@ -1463,3 +1473,71 @@ hr {
 .btn[disabled]:hover {
   filter: grayscale(.3);   /* не подсвечивать hover */
 }
+
+
+/* ===================================================== */
+/* экран подробностей */
+/* ===================================================== */
+
+.head-details { height: 40px; display: flex; align-items: center; justify-content: space-between; }
+.head-details .l { display: flex; align-items: center; gap: var(--space-3); }
+.head-details img { width: 40px; height: 40px; object-fit: contain; }
+.head-details h1 { font-size: 20px; font-weight: 700; color: var(--headers-and-main); }
+
+
+.donut-details { position: relative; width: 148px; height: 148px; margin: 0 auto; }
+.donut-details svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.donut-details .c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.donut-details b { font-size: 30px; font-weight: 800; }
+.donut-details span { font-size: 12px; color: var(--notes); }
+
+.prods { display: flex; flex-direction: column; gap: var(--space-2); } 
+.prod {
+  background: var(--screen);
+  border: 1px solid var(--frames);
+  border-radius: var(--radius-md); 
+  padding: var(--space-2); 
+  display: flex;
+  gap: var(--space-2); 
+  align-items: flex-start;
+}
+.pi {
+  width: 30px; height: 30px;
+  border-radius: var(--radius-sm); 
+  background: var(--card);
+  display: flex; align-items: center; justify-content: center;
+  flex: none;
+  color: var(--headers-and-main);
+}
+.pi svg, .ev .ic svg { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pi svg { width: 20px; height: 20px; }
+
+.info-details { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); } /* 4px */
+.info-details .t { display: flex; justify-content: space-between; gap: var(--space-2); align-items: center; }
+
+.pension {
+  background: var(--accent);
+  color: #fefefe;
+  border-radius: var(--radius-xl); 
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2); 
+}
+.pension h2 { color: #fefefe; }
+.pension .chip { background: rgba(255,255,255,.14); color: #fefefe; }
+.big { font-size: 30px; font-weight: 800; }
+.big small { font-size: 14px; font-weight: 500; }
+.split { display: flex; gap: var(--space-2); align-items: flex-start; }
+.split > div { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.split small { font-size: 12px; color: #cadcff; }
+.split b { font-size: 16px; font-weight: 700; }
+.split .plus { flex: none; font-size: 20px; color: #cadcff; align-self: center; }
+.pension .foot-details { font-size: 13px; color: #cadcff; }
+
+
+.conds { display: flex; gap: var(--space-3); } 
+.conds > div { flex: 1; display: flex; flex-direction: column; gap: var(--space-1); } /* 4px */
+.conds small { font-size: 12px; color: var(--notes); }
+.conds b { font-size: 18px; font-weight: 700; }
+.conds i { width: 1px; height: 40px; background: var(--frame-blue); flex: none; }
