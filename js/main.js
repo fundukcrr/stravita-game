@@ -1,15 +1,31 @@
 const AGE_STEPS = {
-  22: [7, 7, 7, 7, 5, 5],   // 38 → 22 + 38 = 60
-  35: [5, 5, 5, 4, 3, 3],   // 25 → 35 + 25 = 60
-  52: [2, 2, 1, 1, 1, 1]    // 8  → 52 + 8  = 60
+  female: {
+    // пенсия 58
+    22: [6, 6, 6, 6, 6, 6],   // 36 → 22 + 36 = 58
+    35: [4, 4, 4, 4, 4, 3],   // 23 → 35 + 23 = 58
+    50: [2, 2, 1, 1, 1, 1]    // 8  → 50 + 8  = 58
+  },
+  male: {
+    // пенсия 63
+    22: [7, 7, 7, 7, 7, 6],   // 41 → 22 + 41 = 63
+    35: [5, 5, 5, 5, 4, 4],   // 28 → 35 + 28 = 63
+    50: [3, 2, 2, 2, 2, 2]    // 13 → 50 + 13 = 63
+  }
+};
+
+const PENSION_AGE = {
+  female: 58,
+  male:   63
 };
 
 window.GAME_STATE = {
+  gender: null,           
+  genderLabel: '', 
   age: null,
   ageLabel: '',
   mythIndex: 0,          
   steps: [],            
-  pensionAge: 60,
+  pensionAge: 63,
   startCapital: 200,
   currentCapital: 200,
   realCapital: 200,
@@ -19,6 +35,8 @@ window.GAME_STATE = {
   lastAnswerCorrect: false         
 };
 
+
+
 const MONEY_OPTIONS = [100, 150, 200, 250, 300, 350];
 
 // Случайное число из массива
@@ -27,9 +45,12 @@ function randomMoney() {
 }
 
 const FIN_MODEL = {
-  inflation: 0.06,        // инфляция 6% в год
-  rate: 0.06,             // доходность страхования 6% годовых BYN
-  capBonusRate: 0.03      // страховой бонус = 3% от суммы взносов
+  inflation: 0.06,        // инфляция 6% в год (для наличных)
+  normRate: 0.04,         // НОРМА ДОХОДНОСТИ (например, 2% годовых)
+  refRate: 0.00,          // СТАВКА РЕФИНАНСИРОВАНИЯ (для обычного страхования жизни = 0)
+  bonusRate: 0.00,        // СРЕДНИЙ СТРАХОВОЙ БОНУС (например, 2% годовых)
+  taxDeduction: 0.13,
+   
 };
 
 function pluralYears(n) {
@@ -284,13 +305,22 @@ function buildCalcData(monthly, years) {
   const loss    = nominal - real;
 
   //  Страхование (капитализация ежемесячно)
-  const i   = FIN_MODEL.rate / 12;
-  const fv  = Math.round(m * (Math.pow(1 + i, n) - 1) / i);
+  const totalRate = FIN_MODEL.normRate + FIN_MODEL.bonusRate; // 2% + 0 + 2% = 4%
+  const i = totalRate / 12; // переводим в месячную ставку
+  
+  // Считаем будущую стоимость (аннуитет)
+  const fv = Math.round(m * (Math.pow(1 + i, n) - 1) / i);
+  
+  // Доход (капитализация) - это то, что набежало сверх взносов
   const cap = fv - nominal;
-  const bonus = Math.round(nominal * FIN_MODEL.capBonusRate);
-  const total = fv + bonus;
+  
+  // Итоговая страховая сумма
+  const total = fv; 
+  
+  // 3. Налоговый вычет (13% от годовых взносов, умноженные на года)
+  const taxDeduction = Math.round(m * 12 * FIN_MODEL.taxDeduction * y);
 
-  return { monthly: m, years: y, months: n, nominal, real, loss, fv, cap, bonus, total };
+ return { monthly: m, years: y,  months: n, nominal, real, loss,  fv, cap, bonus: 0,  total,  taxDeduction  };
 }
 
 let handState = 'idle'; 
@@ -308,9 +338,12 @@ let speed = 2.0;
 // DOM Элементы
 const screenWelcome = document.getElementById('screen-welcome');
 const btnStartGame = document.getElementById('btn-start-game');
+const screenChooseGender = document.getElementById('screen-choose-gender');
+const btnGoGender        = document.getElementById('btn-go-gender');
+const genderButtons      = document.querySelectorAll('#screen-choose-gender .opt');
 const screenChooseHero = document.getElementById('screen-choose-hero'); 
 const btnGo            = document.getElementById('go');              
-const optButtons       = document.querySelectorAll('.opt');
+const optButtons       = document.querySelectorAll('#screen-choose-hero .opt');
 const screenStartCapital = document.getElementById('screen-start-capital');
 const btnStartMyths      = document.getElementById('btn-start-myths');
 const screenPickCard = document.getElementById('screen-pick-card');
@@ -372,7 +405,7 @@ function updateProgressBar(step, delta) {
 
 
 function showScreen(target) {
-  [screenWelcome, screenChooseHero, screenStartCapital, screenPickCard].forEach(function (s) {
+  [screenWelcome,screenChooseGender, screenChooseHero, screenStartCapital, screenPickCard].forEach(function (s) {
     if (s) s.style.display = (s === target) ? 'flex' : 'none';
   });
 }
@@ -383,10 +416,48 @@ function showScreen(target) {
 if (btnStartGame) {
   btnStartGame.addEventListener('click', function (e) {
     e.preventDefault(); // если это <a href="#start">, отменяем переход
-    showScreen(screenChooseHero);
+    showScreen(screenChooseGender);
   });
 }
 
+genderButtons.forEach(function (opt) {
+  opt.addEventListener('click', function () {
+    genderButtons.forEach(function (x) {
+      x.setAttribute('aria-checked', x === opt ? 'true' : 'false');
+    });
+
+    const gender = opt.dataset.gender;          // 'female' | 'male'
+    const label  = gender === 'female' ? 'Женщина' : 'Мужчина';
+
+    GAME_STATE.gender      = gender;
+    GAME_STATE.genderLabel = label;
+    GAME_STATE.pensionAge  = PENSION_AGE[gender];
+    
+     if (btnGoGender) {
+      btnGoGender.textContent = 'Продолжить';
+      btnGoGender.disabled = false;
+    }
+  });
+});
+
+
+if (btnGoGender) {
+   btnGoGender.addEventListener('click', function () {
+    if (!GAME_STATE.gender) return;
+
+    // Кнопка возраста — снова неактивна
+    if (btnGo) {
+      btnGo.textContent = 'Выбери персонажа';
+      btnGo.disabled = true;
+    }
+    // Сброс выбранного возраста
+    optButtons.forEach(function (x) {
+      x.setAttribute('aria-checked', 'false');
+    });
+
+    showScreen(screenChooseHero);
+  });
+}
 
 
 // =====================================================
@@ -405,7 +476,8 @@ optButtons.forEach(function (opt) {
     GAME_STATE.age       = ageYears;
     GAME_STATE.ageLabel  = ageLabel;
     GAME_STATE.mythIndex = 0;
-    GAME_STATE.steps     = (AGE_STEPS[ageYears] || []).slice();
+    const genderSteps = AGE_STEPS[GAME_STATE.gender] || {};
+    GAME_STATE.steps  = (genderSteps[ageYears] || []).slice();
 
     GAME_STATE.currentCapital   = GAME_STATE.startCapital;
     GAME_STATE.realCapital      = GAME_STATE.startCapital;
@@ -757,6 +829,7 @@ function renderResultWinScreen(questionData) {
   document.getElementById('win-formula-text').innerHTML = `Страховой взнос<br>${c.monthly} BYN/мес × ${c.months} месяцев`;
   document.getElementById('win-base-sum').innerText = `${c.nominal.toLocaleString()} BYN`;
   document.getElementById('win-cap-bonus').innerText = `+${(c.cap + c.bonus).toLocaleString()} BYN`;
+  document.getElementById('win-tax-deduction').innerText = `+${c.taxDeduction.toLocaleString()} BYN`;
 
    GAME_STATE.lastBonus = c.bonus;
 
