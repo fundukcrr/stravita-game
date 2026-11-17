@@ -18,6 +18,15 @@ const PENSION_AGE = {
   male:   63
 };
 
+const FIN_MODEL = {
+  inflation: 0.06,        // инфляция 6% в год (для наличных)
+  normRate: 0.04,         // НОРМА ДОХОДНОСТИ 
+  refRate: 0.0925,          // СТАВКА РЕФИНАНСИРОВАНИЯ 
+  bonusRate: 0.00,        // СРЕДНИЙ СТРАХОВОЙ БОНУС (например, 2% годовых)
+  taxDeduction: 0.13,
+   
+};
+
 window.GAME_STATE = {
   gender: null,           
   genderLabel: '', 
@@ -32,7 +41,26 @@ window.GAME_STATE = {
   insuranceCapital: 0,
   lastBonus: 0,
   lastQuestion: null,      
-  lastAnswerCorrect: false         
+  lastAnswerCorrect: false,  
+  dnps: {
+  active: false,
+  startAge: null,
+
+  monthlyPersonal: 0,
+  monthlyState: 0,
+  monthlyTotal: 0,
+
+  rate: FIN_MODEL.refRate,
+
+  capital: 0,
+  personalContributions: 0,
+  stateContributions: 0,
+  investmentIncome: 0,
+  taxDeduction: 0,
+
+  elapsedMonths: 0,
+  remainingYears: 0
+}       
 };
 
 
@@ -44,14 +72,7 @@ function randomMoney() {
   return MONEY_OPTIONS[Math.floor(Math.random() * MONEY_OPTIONS.length)];
 }
 
-const FIN_MODEL = {
-  inflation: 0.06,        // инфляция 6% в год (для наличных)
-  normRate: 0.04,         // НОРМА ДОХОДНОСТИ (например, 2% годовых)
-  refRate: 0.00,          // СТАВКА РЕФИНАНСИРОВАНИЯ (для обычного страхования жизни = 0)
-  bonusRate: 0.00,        // СРЕДНИЙ СТРАХОВОЙ БОНУС (например, 2% годовых)
-  taxDeduction: 0.13,
-   
-};
+
 
 function pluralYears(n) {
   const mod10  = n % 10;
@@ -301,8 +322,21 @@ function buildCalcData(monthly, years) {
 
   //  Наличные 
   const nominal = m * n;
-  const real    = Math.round(nominal / Math.pow(1 + FIN_MODEL.inflation, y));
-  const loss    = nominal - real;
+ let real = 0;
+
+  for (let month = 1; month <= n; month++) {
+
+    const remainingMonths = n - month;
+
+    const inflationFactor = Math.pow(1 + FIN_MODEL.inflation,  remainingMonths / 12
+    );
+
+    real += m / inflationFactor;
+  }
+
+  real = Math.round(real);
+
+  const loss = nominal - real;
 
   //  Страхование (капитализация ежемесячно)
   const totalRate = FIN_MODEL.normRate + FIN_MODEL.bonusRate; // 2% + 0 + 2% = 4%
@@ -320,8 +354,112 @@ function buildCalcData(monthly, years) {
   // 3. Налоговый вычет (13% от годовых взносов, умноженные на года)
   const taxDeduction = Math.round(m * 12 * FIN_MODEL.taxDeduction * y);
 
- return { monthly: m, years: y,  months: n, nominal, real, loss,  fv, cap, bonus: 0,  total,  taxDeduction  };
+ return { monthly: m, years: y,  months: n, nominal, real, loss,  fv, cap, bonus: 0,  total: fv,  taxDeduction  };
 }
+
+
+// =====================================================
+// ДНПС — РАСЧЁТ
+// =====================================================
+
+// Активация ДНПС на 4-м мифе
+function activateDnps(monthlyPersonal) {
+  if (GAME_STATE.dnps.active) return;
+
+  const monthlyState = monthlyPersonal;
+
+  GAME_STATE.dnps = {
+    active: true,
+
+    startAge: GAME_STATE.age,
+
+    monthlyPersonal: monthlyPersonal,
+    monthlyState: monthlyState,
+    monthlyTotal: monthlyPersonal + monthlyState,
+
+    rate: FIN_MODEL.refRate,
+
+    capital: 0,
+    personalContributions: 0,
+    stateContributions: 0,
+    investmentIncome: 0,
+    taxDeduction: 0,
+
+    elapsedMonths: 0,
+    remainingYears: GAME_STATE.pensionAge - GAME_STATE.age
+  };
+   accrueDnps(currentStepYears());
+   
+}
+
+
+// Начисление взносов и доходности за определённое количество лет
+function accrueDnps(years) {
+  const d = GAME_STATE.dnps;
+
+  if (!d.active || years <= 0) return;
+
+  const months = Math.round(years * 12);
+  const monthlyRate = d.rate / 12;
+
+  for (let i = 0; i < months; i++) {
+
+    // Доходность на ранее накопленный капитал
+    const income = d.capital * monthlyRate;
+
+    d.capital += income;
+
+    // Личный взнос
+    d.capital += d.monthlyPersonal;
+    d.personalContributions += d.monthlyPersonal;
+
+    // Взнос государства (равен личному)
+    d.capital += d.monthlyState;
+    d.stateContributions += d.monthlyState;
+
+    // Налоговый вычет — 13% от личного взноса
+    d.taxDeduction += d.monthlyPersonal * FIN_MODEL.taxDeduction;
+
+    d.investmentIncome += income;
+    d.elapsedMonths++;
+  }
+
+  d.remainingYears = Math.max(
+    GAME_STATE.pensionAge -
+    GAME_STATE.age -
+    years,
+    0
+  );
+
+  // Округление только для отображения не здесь,
+  // а при выводе результата.
+}
+
+
+// Получить актуальные результаты ДНПС
+function getDnpsResult() {
+  const d = GAME_STATE.dnps;
+
+  return {
+    active: d.active,
+
+    monthlyPersonal: d.monthlyPersonal,
+    monthlyState: d.monthlyState,
+    monthlyTotal: d.monthlyTotal,
+
+    personalContributions: d.personalContributions,
+    stateContributions: d.stateContributions,
+
+    investmentIncome: d.investmentIncome,
+    capital: d.capital,
+
+    taxDeduction: d.taxDeduction,
+
+    elapsedMonths: d.elapsedMonths,
+    remainingYears: d.remainingYears
+  };
+}
+
 
 let handState = 'idle'; 
 let animationFrameId = null;
@@ -499,6 +637,8 @@ function currentStepYears() {
 // Прибавить шаг, сдвинуть миф, обновить шапку
 function advanceMyth() {
   const step = currentStepYears();
+    
+
   GAME_STATE.age      += step;
   GAME_STATE.ageLabel  = pluralYears(GAME_STATE.age);
   GAME_STATE.mythIndex = Math.min(GAME_STATE.mythIndex + 1, GAME_STATE.steps.length);
@@ -720,12 +860,20 @@ document.getElementById('myth-description-text').innerText = description;
 
     btn.addEventListener('click', () => {
   GAME_STATE.lastQuestion      = questionData;     
-  GAME_STATE.lastAnswerCorrect = !!option.isCorrect;  
+  GAME_STATE.lastAnswerCorrect = !!option.isCorrect; 
+  
+   const isDnpsMyth = (GAME_STATE.mythIndex === 3);
+
+  if ( isDnpsMyth && option.isCorrect && !GAME_STATE.dnps.active ) {
+    activateDnps(100);
+  }
 
   if (option.isCorrect) {
    
-    GAME_STATE.insuranceCapital += questionData.calcData.total;
-    GAME_STATE.lastBonus         = questionData.calcData.bonus;
+   if (!isDnpsMyth) {
+      GAME_STATE.insuranceCapital += questionData.calcData.total;
+      GAME_STATE.lastBonus         = questionData.calcData.bonus;
+    }
     renderResultWinScreen(questionData);
   } else {
     GAME_STATE.currentCapital += questionData.calcData.nominal;
@@ -768,7 +916,39 @@ function updateSummaryHeader(screenId) {
 }
 
 
+// Синхронизация блока ДНПС на экране общего результата.
+// Активен, если пользователь подключил ДНПС на 4-м мифе — до конца игры.
+function syncSummaryDnps() {
+  const btn = document.getElementById('summary-dnps');
+  if (!btn) return;
 
+  const active = !!GAME_STATE.dnps.active;
+  btn.classList.toggle('on', active);
+
+  const amountEl = document.getElementById('summary-dnps-amount');
+  const subEl    = document.getElementById('summary-dnps-sub');
+
+  if (!active) {
+    if (amountEl) {
+      amountEl.hidden = true;
+      amountEl.classList.remove('is-visible');
+      amountEl.innerHTML = `0 <small>BYN</small>`;
+    }
+    if (subEl) subEl.textContent = 'Дополнение к пенсии';
+    return;
+  }
+
+  const d = getDnpsResult();
+  const total = Math.round(d.capital);
+
+ if (amountEl) {
+    amountEl.hidden = false;
+    amountEl.innerHTML = `${total.toLocaleString()} <small>BYN</small>`;
+  }
+  if (subEl) {
+    subEl.textContent = 'Дополнение к пенсии';   // ← оставляем прежнюю надпись
+  }
+}
 
 // ----------------------------------------------------
 //  ОТОБРАЖЕНИЕ РЕЗУЛЬТАТА: ОСТАВИЛ НАЛИЧНЫМИ 
@@ -824,8 +1004,26 @@ function renderResultLossScreen(questionData) {
 function renderResultWinScreen(questionData) {
   const c = questionData.calcData;
 
-  
-  document.getElementById('win-total-sum').innerHTML = `${c.total.toLocaleString()} <small class="t-body">BYN</small>`;
+  const isDnpsMyth = (GAME_STATE.mythIndex === 3);
+
+  if (isDnpsMyth) {
+    const d = getDnpsResult();
+    const total = Math.round(d.capital);
+
+    document.getElementById('win-total-sum').innerHTML =
+      `${total.toLocaleString()} <small class="t-body">BYN</small>`;
+    document.getElementById('win-formula-text').innerHTML =
+      `ДНПС · ${d.monthlyPersonal} BYN/мес (ты) + ${d.monthlyState} BYN/мес (государство)`;
+    document.getElementById('win-base-sum').innerText =
+      `${(d.personalContributions + d.stateContributions).toLocaleString()} BYN`;
+    document.getElementById('win-cap-bonus').innerText =
+      `+${Math.round(d.investmentIncome).toLocaleString()} BYN`;
+    document.getElementById('win-tax-deduction').innerText =
+      `+${Math.round(d.taxDeduction).toLocaleString()} BYN`;
+  }
+  else{
+
+    document.getElementById('win-total-sum').innerHTML = `${c.total.toLocaleString()} <small class="t-body">BYN</small>`;
   document.getElementById('win-formula-text').innerHTML = `Страховой взнос<br>${c.monthly} BYN/мес × ${c.months} месяцев`;
   document.getElementById('win-base-sum').innerText = `${c.nominal.toLocaleString()} BYN`;
   document.getElementById('win-cap-bonus').innerText = `+${(c.cap + c.bonus).toLocaleString()} BYN`;
@@ -833,6 +1031,9 @@ function renderResultWinScreen(questionData) {
 
    GAME_STATE.lastBonus = c.bonus;
 
+  }
+  
+  
 const futureAge = GAME_STATE.age + c.years;
 
   document.querySelectorAll('.result-age').forEach(function (el) {
@@ -868,6 +1069,14 @@ const futureAge = GAME_STATE.age + c.years;
 // ----------------------------------------------------
 document.querySelectorAll('.btn-next-game').forEach(function (btn) {
   btn.addEventListener('click', function () {
+
+    if (
+      GAME_STATE.dnps.active &&
+      GAME_STATE.mythIndex !== 3
+    ) {
+      accrueDnps(currentStepYears());
+    }
+
    
      screenResultLoss.style.display = 'none';
     screenResultWin.style.display  = 'none';
@@ -930,6 +1139,8 @@ function renderSummaryScreen(questionData, isCorrect) {
     }
   }
   updateProgressBar(GAME_STATE.mythIndex, 1);
+
+   syncSummaryDnps();
 }
 
 // ================
@@ -1054,3 +1265,208 @@ function cancelOnboardingSchedule() {
     onboardingTimerId = null;
   }
 }
+
+// =====================================================
+// МОДАЛКА «СТРАХОВОЙ ЩИТ»
+// =====================================================
+const shieldSheet   = document.getElementById('shield-sheet');
+const shieldButtons = document.querySelectorAll(
+  '#summary-shield, #details-shield, #screen-start-capital .shield, #screen-result-win .shield, #screen-result-loss .shield'
+);
+
+function openShieldSheet() {
+  if (!shieldSheet) return;
+  shieldSheet.classList.add('is-visible');
+  shieldSheet.setAttribute('aria-hidden', 'false');
+}
+
+function closeShieldSheet() {
+  if (!shieldSheet) return;
+  shieldSheet.classList.remove('is-visible');
+  shieldSheet.setAttribute('aria-hidden', 'true');
+}
+
+shieldButtons.forEach(function (btn) {
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    openShieldSheet();
+  });
+});
+
+if (shieldSheet) {
+  // Клик по фону (пустому пространству) — закрыть
+  shieldSheet.addEventListener('click', function (e) {
+    if (e.target === shieldSheet || e.target.classList.contains('sheet__backdrop')) {
+      closeShieldSheet();
+    }
+  });
+
+  // Esc — закрыть
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && shieldSheet.classList.contains('is-visible')) {
+      closeShieldSheet();
+    }
+  });
+}
+
+// =====================================================
+// МОДАЛКА «ДНПС»
+// =====================================================
+const dnpsSheet = document.getElementById('dnps-sheet');
+const dnpsButtons = document.querySelectorAll(
+  '#summary-dnps, #screen-start-capital .row'
+);
+
+function openDnpsSheet() {
+  if (!dnpsSheet) return;
+  dnpsSheet.classList.add('is-visible');
+  dnpsSheet.setAttribute('aria-hidden', 'false');
+}
+
+function closeDnpsSheet() {
+  if (!dnpsSheet) return;
+  dnpsSheet.classList.remove('is-visible');
+  dnpsSheet.setAttribute('aria-hidden', 'true');
+}
+
+dnpsButtons.forEach(function (btn) {
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    openDnpsSheet();
+  });
+});
+
+if (dnpsSheet) {
+  dnpsSheet.addEventListener('click', function (e) {
+    if (e.target === dnpsSheet || e.target.classList.contains('sheet__backdrop')) {
+      closeDnpsSheet();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && dnpsSheet.classList.contains('is-visible')) {
+      closeDnpsSheet();
+    }
+  });
+}
+
+// =====================================================
+// ЭКРАН ПОДРОБНОСТЕЙ
+// =====================================================
+const screenDetails = document.getElementById('screen-details');
+
+function openDetailsScreen(returnScreen) {
+  // Запоминаем, откуда пришли
+  detailsReturnScreen = returnScreen || screenSummary;
+
+  // Скрываем все экраны
+  [screenWelcome, screenChooseGender, screenChooseHero, screenStartCapital,
+   screenPickCard, screenQuestion, screenResultWin, screenResultLoss,
+   screenSummary, screenFinal].forEach(function (s) {
+    if (s) s.style.display = 'none';
+  });
+
+  renderDetailsScreen();
+  screenDetails.style.display = 'flex';
+  window.scrollTo(0, 0);
+}
+
+function closeDetailsScreen() {
+  screenDetails.style.display = 'none';
+  if (detailsReturnScreen) {
+    detailsReturnScreen.style.display = 'flex';
+    detailsReturnScreen = null;
+  }
+}
+
+document.querySelectorAll('.open-details').forEach(function (btn) {
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    // Определяем, на каком экране находится кнопка
+    const parentScreen = btn.closest('.screen');
+    openDetailsScreen(parentScreen);
+  });
+});
+
+const detailsClose = document.getElementById('details-close');
+if (detailsClose) detailsClose.addEventListener('click', closeDetailsScreen);
+
+function renderDetailsScreen() {
+  // --- 1. Наличные / Страховой вклад / ДНПС ---
+  const cash = Math.round(GAME_STATE.currentCapital || 0);
+  const ins  = Math.round(GAME_STATE.insuranceCapital || 0);
+  const dnps = GAME_STATE.dnps.active ? getDnpsResult() : null;
+  const dnpsCapital = dnps ? Math.round(dnps.capital) : 0;
+
+  document.getElementById('details-cash').textContent = cash.toLocaleString() + ' BYN';
+  document.getElementById('details-ins').textContent  = ins.toLocaleString()  + ' BYN';
+  document.getElementById('details-dnps').textContent = dnpsCapital.toLocaleString() + ' BYN';
+
+  // Плашка «ДНПС подключено»
+  const badge = document.getElementById('details-dnps-badge');
+  if (badge) badge.hidden = !GAME_STATE.dnps.active;
+
+  // Взнос ДНПС
+  const dnpsMonthly = document.getElementById('details-dnps-monthly');
+  if (dnpsMonthly) {
+    dnpsMonthly.textContent = dnps
+      ? `Взнос ${dnps.monthlyTotal} BYN/мес`
+      : 'Взнос 0 BYN/мес';
+  }
+
+  // --- 2. Кольцо капитала ---
+  const total = cash + ins + dnpsCapital;
+  const ringEl = document.getElementById('details-ring');
+  if (ringEl) {
+    ringEl.innerHTML = generateRingSVG([
+      [cash,       '#1b6b3a'],   // наличные — зелёный
+      [ins,        '#005aa7'],   // страховой — синий
+      [dnpsCapital,'#e8c44f']    // ДНПС — жёлтый
+    ], total);
+  }
+
+  // Центр кольца
+  // const centerEl = document.getElementById('details-ring-center');
+  // if (centerEl) {
+  //   centerEl.innerHTML =
+  //     `<p class="t-amount">${total.toLocaleString()}</p><span class="t-body muted">BYN</span>`;
+  // }
+
+  // --- 3. Будущая пенсия ---
+  const BASE_PENSION = 1250;                    // базовая — константа
+  const dnpsMonthlyPayout = dnpsCapital / 10 / 12;   // 10 лет × 12 мес
+  const pensionTotal = Math.round(BASE_PENSION + dnpsMonthlyPayout);
+
+  document.getElementById('details-pension-total').innerHTML =
+    `${pensionTotal.toLocaleString()} <small class="t-body">BYN/мес</small>`;
+  document.getElementById('details-pension-dnps').textContent =
+    Math.round(dnpsMonthlyPayout).toLocaleString();
+
+  // --- 4. Страховой щит ---
+  // Считаем щит активным, если последний ответ был верным (как на summary)
+  const shieldActive = !!GAME_STATE.lastAnswerCorrect;
+
+  const shieldEl = document.getElementById('details-shield');
+  if (shieldEl) {
+    shieldEl.classList.toggle('on', shieldActive);
+
+    const useEl = shieldEl.querySelector('.mk use');
+    if (useEl) useEl.setAttribute('href', shieldActive ? '#sh' : '#sh-muted');
+
+    const subEl = shieldEl.querySelector('.tx .t-caption');
+    if (subEl) subEl.textContent = shieldActive ? 'Защита от рисков' : 'Не активен';
+  }
+
+  const feeEl = document.getElementById('details-shield-fee');
+const feeValueEl = document.getElementById('details-shield-fee-value');
+
+if (feeEl) feeEl.hidden = !shieldActive;
+
+if (feeValueEl) {
+  const monthly = GAME_STATE.lastQuestion && GAME_STATE.lastQuestion.calcData
+    ? GAME_STATE.lastQuestion.calcData.monthly
+    : 0;
+  feeValueEl.textContent = monthly + ' BYN';
+}
+}
+

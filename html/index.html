@@ -311,7 +311,7 @@
   </section>
 
   <div class="acts">
-    <a class="btn s w t-card" href="#">Подробнее</a>
+    <a class="btn s w t-card open-details" href="#" >Подробнее</a>
     <button class="btn p w t-card" id="btn-start-myths" type="button">Начать </button>
   </div>
 </main>
@@ -681,15 +681,20 @@
         <span class="ib"><svg><use href="#q"/></svg></span>
       </button>
 
-      <button class="row" type="button">
-        <svg class="bk" viewBox="0 0 24 24"><use href="#bank"/></svg>
-        <div class="tx"><b class="t-card">ДНПС</b><small>Дополнение к пенсии</small></div>
-        <span class="ib"><svg><use href="#q"/></svg></span>
-      </button>
+      <button class="capital w" type="button" id="summary-dnps">
+  <svg><use href="#bank"/></svg>
+  <div class="tx">
+    <b class="t-card">ДНПС</b>
+    <span class="amt t-amount" id="summary-dnps-amount" hidden>0 <small>BYN</small></span>
+    <span class="t-caption muted" id="summary-dnps-sub">Дополнение к пенсии</span>
+  </div>
+  <span class="ib"><svg><use href="#q"/></svg></span>
+</button>
+     
     </section>
 
     <div class="acts">
-      <a class="btn s w t-card" href="#">Подробнее</a>
+      <a class="btn s w t-card open-details" href="#" >Подробнее</a>
       <a class="btn p w t-card btn-next-myth" href="#">Далее</a>
     </div>
   </main>
@@ -724,6 +729,98 @@
       <p class="t-footnote muted">Игра — учебный сценарий, не прогноз личной пенсии.</p>
     </div>
   </section>
+</main>
+
+<!-- ЭКРАН ПОДРОБНОСТЕЙ -->
+<main class="screen" id="screen-details" style="display: none;">
+
+  <header class="head-details">
+    <div class="l">
+      <img src="../images/logo.png" alt="Логотип">
+      <h1 class="t-amount">Подробнее</h1>
+    </div>
+    <button class="ib" id="details-close" type="button" aria-label="Закрыть">
+      <svg><use href="#x"/></svg>
+    </button>
+  </header>
+
+  <section class="card">
+    <div class="top_of_cards" style="height:24px">
+      <p class="t-card">Капитал</p>
+      <div class="myth" id="details-dnps-badge" hidden>
+        <p class="t-myth green">ДНПС подключено</p>
+      </div>
+    </div>
+
+    
+
+    <div class="donut-details">
+  <div class="ring" id="details-ring"></div>
+   </div>
+
+    <div class="prods">
+      <div class="prod">
+        <div class="pi"><svg class="green-stroke"><use href="#bn"/></svg></div>
+        <div class="info-details">
+          <div class="t"><p class="t-body">Наличные</p><p class="t-card" id="details-cash">0 BYN</p></div>
+          <p class="t-caption muted">Доходность ≈0%</p>
+        </div>
+      </div>
+
+      <div class="prod">
+        <div class="pi"><svg class="blue-stroke"><use href="#sh-blue"/></svg></div>
+        <div class="info-details">
+          <div class="t"><p class="t-body">Страховой вклад</p><p class="t-card" id="details-ins">0 BYN</p></div>
+          <p class="t-caption muted">Доход по договору + возможный бонус</p>
+          <p class="t-card blue">4%/год + бонус</p>
+        </div>
+      </div>
+
+      <div class="prod">
+        <div class="pi"><svg class="yellow-stroke"><use href="#bank"/></svg></div>
+        <div class="info-details">
+          <div class="t"><p class="t-body">ДНПС</p><p class="t-card" id="details-dnps">0 BYN</p></div>
+          <p class="t-caption muted">С гос. софинансированием</p>
+          <p class="t-card" style="color:var(--yellow)" id="details-dnps-monthly">Взнос 0 BYN/мес</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pension">
+    <div class="top_of_cards">
+      <h2 class="t-card">Будущая пенсия</h2>
+      <div class="myth" style="background-color: #ffffff24;">
+        <p class="t-myth" style="color: white;">Прогноз</p>
+      </div>
+    </div>
+    <div class="t-heading-lg" id="details-pension-total">1 250 <small class="t-body">BYN/мес</small></div>
+    <div class="split">
+      <div><small class="t-caption">Базовая</small><b>1 250</b></div>
+      <span class="plus">+</span>
+      <div><small>ДНПС</small><b class="t-card" id="details-pension-dnps">0</b></div>
+    </div>
+    <small class="t-caption" style="color: #cadcff;">ДНПС разделено на ежемесячные выплаты в течение 10 лет</small>
+  </section>
+
+  <section class="card">
+    <div class="shield" id="details-shield">
+      <span class="mk"><svg class="i"><use href="#sh-muted"/></svg></span>
+      <div class="tx">
+        <b class="t-card">Страховой щит</b>
+        <span class="t-caption">Не активен</span>
+      </div>
+      <span class="ib"><svg><use href="#q"/></svg></span>
+    </div>
+
+    <div class="conds" id="details-shield-fee" hidden>
+      <div style="display:flex; flex-direction:row; justify-content:space-between;">
+        <p class="t-caption muted">Страховой взнос / мес</p>
+        <p class="t-card" id="details-shield-fee-value">0 BYN</p>
+      </div>
+    </div>
+  </section>
+
 </main>
 
   <!-- ОНБОРДИНГ: 4 шага обучения -->
@@ -926,6 +1023,76 @@
       </div>
     </div>
 
+  </div>
+</div>
+
+<!-- МОДАЛКА: ЧТО ДЕЛАЕТ СТРАХОВОЙ ЩИТ -->
+<div class="sheet" id="shield-sheet" aria-hidden="true">
+  <div class="sheet__backdrop"></div>
+
+  <div class="sheet__card">
+    <section class="card">
+      <p class="t-card">Что делает страховой щит</p>
+
+      <div class="sh">
+        <div class="mk">
+          <svg class="i" viewBox="0 0 24 24"><use href="#sh"/></svg>
+        </div>
+        <div>
+          <p class="t-card">Страховой щит</p>
+          <p class="t-body muted">Активен</p>
+        </div>
+      </div>
+
+      <p class="t-body muted">В течение срока договора действует защита по выбранным рискам.</p>
+
+      <div class="chips">
+        <span class="chip t-caption"><svg class="i"><use href="#bandage"/></svg>Травма</span>
+        <span class="chip t-caption"><svg class="i"><use href="#disabled-person"/></svg>Инвалидность</span>
+        <span class="chip t-caption"><svg class="i"><use href="#heart"/></svg>Критическое заболевание</span>
+        <span class="chip t-caption"><svg class="i"><use href="#heart"/></svg>Смерть</span>
+      </div>
+
+      <p class="t-body">При страховом случае — выплата в пределах условий и суммы договора.</p>
+
+      <div class="srcbox">
+        <hr>
+        <a class="t-caption blue" href="https://stravita.by/programmy-straxovaniya/vsyo-vklyucheno/" target="_blank" rel="noopener">Подробнее на stravita.by ↗</a>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- МОДАЛКА: ДНПС -->
+<div class="sheet" id="dnps-sheet" aria-hidden="true">
+  <div class="sheet__backdrop"></div>
+
+  <div class="sheet__card">
+    <section class="card s">
+      <p class="t-card">ДНПС: вместе — больше</p>
+
+      <div class="f">
+        <div class="row-dnps">
+          <div class="box you">
+            <p class="t-footnote-bold">Ты</p>
+            <p class="t-heading-lg">1–10%</p>
+          </div>
+          <p class="t-note">+</p>
+          <div class="box emp">
+            <p class="t-footnote-bold">Работодатель</p>
+            <p class="t-heading-lg">1–3%</p>
+          </div>
+        </div>
+        <p class="t-myth">+ Доход по договору</p>
+      </div>
+
+      <hr>
+
+      <p class="t-caption">Государственная пенсия — основа. ДНПС — дополнительно к пенсии.</p>
+       <div class="srcbox">
+      <hr>
+      <a class="t-caption blue" href="https://stravita.by/programmy-straxovaniya/vsyo-vklyucheno/" target="_blank" rel="noopener">Подробнее на stravita.by ↗</a></div>
+    </section>
   </div>
 </div>
 
