@@ -557,7 +557,7 @@ button{
 }
 .cardb[aria-pressed="true"] {
   border: 2px solid var(--action);
-  transform: translateY(-4px);
+  /* transform: translateY(-4px); */
 }
 
 /*ЭТО НУЖНО ЧТОБ РУКА НЕ БЫЛА ВИДНА ЗА ГРАНИЦЕЙ ЭКРАНА*/
